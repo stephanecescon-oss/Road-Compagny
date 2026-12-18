@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Road Company</title>
+<meta name="claude:search" content="Application installable de copilote pour chauffeur poids lourd : journée de conduite, pauses de 45 minutes, étape du soir, heure d'arrivée et temps de service sur 15 h. Écran de conduite façon GPS avec vitesse réelle, alertes péage, radar, brouillard et annonces vocales. Copilote qui répond sur la mission, fiche camion colorée.">
+<meta name="description" content="Le compagnon de route du chauffeur poids lourd : journée, pauses, temps de service, conduite et alertes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0E1620">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Road Company">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0E1620;--panel:#152130;--panel2:#1B2C3E;--line:#24364A;--ink:#F2F5F8;--mute:#A9B6C3;--sky:#7CC8F2;--orange:#F2A65A;--red:#F06A6A;--sign:#1F6B3A;--ok:#5FD08A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+h1,h2,h3,.num{font-family:'Space Grotesk',Inter,-apple-system,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;letter-spacing:-.01em}
+header .clock{margin-left:auto;font-family:'Space Grotesk';font-size:20px;font-weight:600}
+.badge{font-size:12px;color:var(--bg);background:var(--sky);border-radius:6px;padding:1px 7px;font-weight:700}
+main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;min-height:0}
+.view{padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#0B121A;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;border:0;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);min-height:58px}
+nav button[aria-current=page]{color:var(--sky)}
+nav svg{width:24px;height:24px}
+.card{background:var(--panel);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:13px;color:var(--mute)}
+.big{font-family:'Space Grotesk';font-size:44px;font-weight:700;line-height:1}
+.row{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.grid3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat.amp{background:#3A2E5C}.stat.amp.bad{background:#5C1F24}
+@media(max-width:420px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel2);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:'Space Grotesk';font-size:24px;line-height:1.15}
+.stat span{font-size:12.5px;color:var(--mute)}
+.bar{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--panel2)}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+ol.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+ol.tl li{display:grid;grid-template-columns:62px 18px 1fr;gap:8px;align-items:start;padding:6px 0}
+ol.tl .t{font-family:'Space Grotesk';font-weight:600;font-size:17px;text-align:right}
+ol.tl .dot{width:12px;height:12px;border-radius:6px;margin-top:6px;background:var(--c)}
+ol.tl .d b{display:block;font-weight:600}
+ol.tl .d small{color:var(--mute);font-size:13.5px}
+.warn{background:#3A2A14;border:1px solid #6B4A1F;color:#F8DDB8;border-radius:12px;padding:10px 12px;font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.install{background:#12324A;border:1px solid var(--sky);border-radius:16px;padding:12px 14px;font-size:14.5px;color:#E3F4FD;display:flex;gap:12px;align-items:center}
+.install b{color:#fff}
+.install button{margin-left:auto;flex:none;background:none;border:0;color:var(--sky);font-size:22px;min-width:40px;min-height:40px}
+details{background:var(--panel);border-radius:18px}
+summary{padding:16px 18px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--sky);font-size:22px}
+details[open] summary::after{content:"–"}
+.fields{padding:0 18px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute)}
+label.f input,label.f select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%;-webkit-appearance:none;appearance:none}
+.btn{background:var(--sky);color:var(--bg);border:0;border-radius:999px;padding:0 20px;min-height:48px;font-weight:700;font-size:16px}
+.btn.ghost{background:var(--panel2);color:var(--sky);border:1px solid var(--line)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+/* conduite */
+body.driving header{display:none}
+body.driving .app{grid-template-rows:1fr auto}
+.drive{position:absolute;inset:0;overflow:hidden;background:#55623F}
+.mapw{position:absolute;left:-45%;right:-45%;top:-70%;bottom:-2%;transform:perspective(900px) rotateX(50deg);transform-origin:50% 100%}
+.mapw svg{width:100%;height:100%;display:block}
+.fog{position:absolute;inset:0;background:linear-gradient(#DCE2E6 0%,rgba(220,226,230,.85) 45%,rgba(220,226,230,.15) 80%);opacity:0;transition:opacity 2s;pointer-events:none}
+.hud{position:absolute;inset:0;pointer-events:none}
+.hud>*{pointer-events:auto;position:absolute}
+.man{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));width:min(540px,calc(100% - 100px));display:flex;flex-direction:column;align-items:flex-start}
+.man .top{background:#1F6B3A;color:#fff;border-radius:22px 22px 22px 0;padding:14px 18px;display:flex;gap:16px;align-items:center;width:100%;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.man .ar{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.man .dist{font-family:'Space Grotesk';font-size:34px;font-weight:700;line-height:1;white-space:nowrap}
+.man .dist small{font-size:17px;font-weight:600;margin-left:2px}
+.man .ex{display:inline-flex;gap:4px;align-items:center;border:2px solid #fff;border-radius:5px;padding:2px 9px;font-family:'Space Grotesk';font-weight:700;font-size:24px;line-height:1.1}
+.man .dir{font-size:19px;font-weight:600;line-height:1.25;margin-top:6px}
+.man .puis{background:#174F2B;color:#fff;border-radius:0 0 18px 18px;padding:8px 18px 10px;font-size:19px;font-weight:600;display:flex;gap:10px;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.side{right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:12px}
+.rb{width:56px;height:56px;border-radius:50%;background:#fff;border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35);color:#1B2C3E;padding:0}
+.rb svg{width:26px;height:26px;pointer-events:none}
+.rb[aria-pressed=false]{color:#A0A9B2}
+.sum{left:max(12px,env(safe-area-inset-left,0px));bottom:12px;background:#fff;color:#14202B;border-radius:22px;padding:12px 14px 12px 18px;display:flex;gap:12px;align-items:center;width:min(500px,calc(100% - 24px));box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.sum .rt{font-family:'Space Grotesk';font-size:32px;font-weight:700;color:#1E7A45;line-height:1.05}
+.sum .sub{font-size:17px;color:#3F4B57;font-family:'Space Grotesk';font-weight:600}
+.sum .pz{font-size:13.5px;color:#9A4F05;font-weight:600}
+.sum .acts{margin-left:auto;flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.sum .stop{background:#D93A31;color:#fff;border:0;border-radius:999px;min-height:50px;padding:0 20px;font-weight:700;font-size:17px}
+.sum .stop.go{background:#1F6B3A}
+.sum .demo{background:#EEF2F5;color:#1D5FA8;border:0;border-radius:999px;min-height:36px;padding:0 14px;font-weight:700;font-size:14px}
+.spd{bottom:16px;right:max(84px,calc(env(safe-area-inset-right,0px) + 84px));display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 16px 6px 6px;color:#14202B;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.spd .lim{width:56px;height:56px;border-radius:50%;border:5px solid #D62F35;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:22px;background:#fff}
+.spd .lim.unk{border-color:#B8C2CC;color:#8A96A2}
+.spd b{font-family:'Space Grotesk';font-size:30px;line-height:1;display:block}
+.spd span{font-size:12px;color:#4A5763}
+.spd.over b{color:#D62F35}
+.gpsdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5FD08A;margin-right:5px;vertical-align:1px}
+.me{left:50%;bottom:17%;transform:translateX(-50%);pointer-events:none}
+.alert{left:50%;transform:translateX(-50%);top:44%;width:min(440px,calc(100% - 24px));border-radius:20px;padding:14px 16px;display:flex;gap:14px;align-items:center;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.alert .ic{flex:none;width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:18px}
+.alert big{display:block;font-family:'Space Grotesk';font-size:26px;line-height:1.1}
+.alert small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.a-peage{background:#4A3410;border:2px solid var(--orange);color:#FFE7C7}.a-peage .ic{background:var(--orange);color:#1A1204}
+.a-radar{background:#1E2A4A;border:2px solid #8FA8FF;color:#E1E8FF}.a-radar .ic{background:#8FA8FF;color:#0E1630}
+.a-fog{background:#2B3138;border:2px solid #C9D2DA;color:#F2F5F8}.a-fog .ic{background:#C9D2DA;color:#1A1F24}
+.a-limit{background:#3A1416;border:2px solid var(--red);color:#FFE3E4}.a-limit .ic{background:#fff;color:#111;border:5px solid #D62F35;border-radius:50%}
+.a-info{background:#12324A;border:2px solid var(--sky);color:#E3F4FD}.a-info .ic{background:var(--sky);color:var(--bg)}
+.blink{animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.blink{animation:none}}
+@media(max-width:700px) and (orientation:portrait){
+ .man{width:calc(100% - 24px)}
+ .side{top:auto;bottom:136px}
+ .spd{right:auto;left:max(12px,env(safe-area-inset-left,0px));bottom:136px}
+ .me{bottom:32%}
+ .alert{top:40%}
+}
+@media(orientation:landscape) and (max-height:500px){body.driving nav{display:none}.sum{width:min(380px,44%)}.me{bottom:22%}.alert{left:auto;right:84px;transform:none;top:128px;width:min(320px,40%)}.alert big{font-size:21px}.alert .ic{width:46px;height:46px}}
+@media(max-height:430px){.man .dist{font-size:28px}.man .dir{font-size:16px}.man .top{padding:10px 14px}.rb{width:48px;height:48px}.side{gap:8px}.alert{top:38%}}
+/* mission */
+details.mis,details.cpt{background:#F4F7FA;color:#14202B;overflow:hidden}
+details.mis summary{background:#1F6B3A;color:#fff}
+details.cpt summary{background:#5B3FA8;color:#fff}
+details.mis summary::after,details.cpt summary::after{color:#fff}
+details.mis .fields,details.cpt .fields{padding-top:16px}
+details.mis label.f,details.cpt label.f{color:#3F4B57;font-weight:600}
+details.mis label.f input,details.mis label.f select,details.cpt label.f input,details.cpt label.f select{background:#fff;border:2px solid #C9D6E2;color:#14202B}
+details.mis .note,details.cpt .note{color:#4A5763}
+.sumtxt{display:flex;flex-direction:column;gap:2px}
+.sumtxt small{font-weight:500;font-size:14px;opacity:.9}
+.trip{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:#E3F0E8;border-radius:14px;padding:10px 14px;font-weight:700;font-size:16px;color:#174F2B}
+.trip i{flex:1;height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,#1F6B3A 0 10px,transparent 10px 16px)}
+.trip span{display:flex;align-items:center;gap:6px}
+.trip span::before{content:"";width:12px;height:12px;border-radius:50%;background:#1F6B3A}
+.trip span:last-child::before{background:#F2A65A}
+.cpt .tag2{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.cpt .tag2 b{background:#EAE3FA;color:#3F2A80;border-radius:999px;padding:4px 12px;font-size:14px}
+/* camion */
+.veh{padding:0;overflow:hidden;gap:0}
+.veh-h{margin:0;background:#1D5FA8;color:#fff;padding:16px 18px;font-size:19px}
+.veh .fields{padding:16px}
+details label.f.c,.card.veh label.f.c{background:var(--t);border-radius:14px;padding:10px 12px;color:var(--k);font-weight:700}
+details label.f.c input,details label.f.c select,.card.veh label.f.c input,.card.veh label.f.c select{border:2px solid var(--k);background:#fff;color:#14202B;font-weight:600}
+.truck{background:#2B5F86;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.truck svg{width:100%;height:auto;display:block}
+.tk-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pl{background:#fff;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;color:#14202B}
+.pl>span{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.pl>span::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pl .plate{font-size:17px;text-align:center;white-space:nowrap;border-left-width:9px;border-right-width:9px;padding:2px 4px;overflow:hidden}
+.pl .plate.empty{color:#8A96A2;font-size:14px;font-family:Inter,sans-serif}
+@media(max-width:360px){.plates{grid-template-columns:1fr}}
+.plate{background:#fff;color:#14202B;border:3px solid #14202B;border-left:14px solid #2D4FB8;border-right:14px solid #2D4FB8;border-radius:6px;padding:2px 10px;font-family:'Space Grotesk';font-weight:700;font-size:20px;letter-spacing:.04em}
+.pill{background:#F5D547;color:#14202B;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.pill.en{background:#5FD08A}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{border-radius:16px;padding:12px 14px;color:#14202B}
+.tile span{font-size:14px;font-weight:600}
+.tile b{display:block;font-family:'Space Grotesk';font-size:30px;line-height:1.1}
+.tk-note{margin:0;font-size:14px;color:#E3F0F8}
+.card.light{background:#F4F7FA;color:#14202B}
+.card.light label.f{color:#3F4B57;font-weight:600}
+.card.light label.f input,.card.light label.f select{background:#fff;border:2px solid #C9D6E2;color:#14202B}
+/* copilote */
+.cop-hero{background:#1F6B3A;border-radius:22px;padding:18px;display:flex;gap:16px;align-items:center;color:#fff}
+.cop-hero h2{margin:0;font-size:26px}
+.cop-hero p{margin:4px 0 0;font-size:15.5px;color:#DDF2E4}
+.mic{flex:none;width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.chip2{border:0;color:#14202B;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;min-height:44px}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;border-radius:16px;padding:10px 14px;white-space:pre-wrap;font-size:15.5px}
+.msg.me{align-self:flex-end;background:var(--sky);color:#0E1620;font-weight:500}
+.msg.ai{align-self:flex-start;background:#fff;color:#14202B;font-size:16.5px}
+.msg.ai a{color:#1D5FA8}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;background:#fff;color:#14202B;border:2px solid var(--sky);border-radius:999px;padding:10px 16px;font-size:16px;min-height:48px}
+.tag{font-size:12px;color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<img src="icon-192.png" width="30" height="30" alt="" style="border-radius:8px">
+<h1>Road Company</h1><span class="badge">V1</span>
+<span class="clock num" id="clock">--:--</span>
+</header>
+<main id="main"></main>
+<nav aria-label="Écrans">
+<button data-v="journee" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Journée</button>
+<button data-v="conduite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 21M15 3l5 18M12 5v2M12 11v2M12 17v2"/></svg>Conduite</button>
+<button data-v="copilote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Copilote</button>
+<button data-v="camion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Camion</button>
+</nav>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={
+ exemple:true,
+ truck:{immat:'',immatR:'',type:'Tracteur + semi-remorque',h:'4.00',l:'2.55',L:'16.50',p:'44',energie:'Gazole'},
+ mission:{dep:'Saint-Médard-d\'Eyrans',dest:'Lyon',client:'',route:'A89',km:'560',dur:'06:50',start:'',peages:'2',travail:'01:00'},
+ hours:{cont:'01:15',day:'01:15',week:'22:00',ext:'0',prise:'06:00'},
+ voice:true, hideInstall:false
+};
+let S;
+try{S=JSON.parse(localStorage.getItem('rc-v1'))}catch(e){}
+if(!S||!S.truck)S=JSON.parse(JSON.stringify(DEF));
+const save=()=>{try{localStorage.setItem('rc-v1',JSON.stringify(S))}catch(e){}};
+
+const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
+const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
+
+const toMin=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?(+m[1])*60+(+m[2]):0};
+const dur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h?(h+' h '+String(n).padStart(2,'0')):(n+' min')};
+const clk=d=>d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0');
+const dayName=(d,ref)=>{const a=new Date(ref);a.setHours(0,0,0,0);const b=new Date(d);b.setHours(0,0,0,0);const k=Math.round((b-a)/864e5);return k===0?'':k===1?'demain ':'J+'+k+' '};
+
+function startDate(){
+ const now=new Date();
+ if(!S.mission.start)return now;
+ const d=new Date();const m=toMin(S.mission.start);d.setHours(Math.floor(m/60),m%60,0,0);
+ return d;
+}
+
+/* Planificateur : règles UE 561/2006 simplifiées */
+function plan(){
+ const T=toMin(S.mission.dur), km=parseFloat(S.mission.km)||0, kpm=T?km/T:0;
+ let t=startDate(), rem=T, cont=toMin(S.hours.cont), day=toMin(S.hours.day), ext=parseInt(S.hours.ext)||0;
+ const week=toMin(S.hours.week);
+ const ev=[], seg=[], warns=[]; let done=0, cap=null, extToday=false, guard=0;
+ const capFor=()=>{ if(ext<2 && rem>540-day && rem<=600-day){extToday=true;return 600} extToday=false;return 540 };
+ ev.push({k:'dep',t:new Date(t),km:0});
+ const W=toMin(S.mission.travail??'00:00');
+ const pr=new Date();const pm=toMin(S.hours.prise??'06:00');pr.setHours(Math.floor(pm/60),pm%60,0,0);
+ if(pr>t)pr.setTime(t.getTime());
+ let dayStart=new Date(pr);
+ if(cont>270)warns.push('Tu as déjà dépassé 4 h 30 de conduite continue : pause de 45 min obligatoire avant de repartir.');
+ while(rem>0 && guard++<60){
+  if(cap===null)cap=capFor();
+  let ampLeft=(dayStart.getTime()+900*6e4-t)/6e4;
+  let chunk=Math.max(0,Math.floor(Math.min(270-cont,cap-day,rem,ampLeft)));
+  if(chunk>0){
+   seg.push({k:'drive',m:chunk});t=new Date(t.getTime()+chunk*6e4);cont+=chunk;day+=chunk;rem-=chunk;done+=chunk;
+   if(rem<=0)break;
+  }
+  ampLeft=(dayStart.getTime()+900*6e4-t)/6e4;
+  if(day>=cap||ampLeft<=45){
+   if(extToday&&day>540)ext++;
+   ev.push({k:'nuit',t:new Date(t),km:Math.round(done*kpm),day:cap,why:day>=cap?'cond':'amp'});
+   seg.push({k:'nuit',m:660});t=new Date(t.getTime()+660*6e4);
+   ev.push({k:'rep',t:new Date(t),km:Math.round(done*kpm)});
+   day=0;cont=0;cap=null;dayStart=new Date(t);
+  }else{
+   ev.push({k:'pause',t:new Date(t),km:Math.round(done*kpm)});
+   seg.push({k:'pause',m:45});t=new Date(t.getTime()+45*6e4);cont=0;
+  }
+ }
+ const arr=new Date(t);ev.push({k:'arr',t:arr,km:Math.round(km)});
+ if(W>0){ev.push({k:'trav',t:new Date(t),w:W});seg.push({k:'trav',m:W});t=new Date(t.getTime()+W*6e4)}
+ let ds=pr, ampl=0, amp1=null;
+ for(const e of ev){ if(e.k==='nuit'){const a=(e.t-ds)/6e4;if(amp1===null)amp1=a;ampl=Math.max(ampl,a);e.amp=a} if(e.k==='rep')ds=e.t }
+ const lastA=(t-ds)/6e4; if(amp1===null)amp1=lastA; ampl=Math.max(ampl,lastA);
+ ev.push({k:'fin',t:new Date(t),amp:lastA});
+ if(ampl>900)warns.push('Amplitude dépassée : '+dur(ampl)+' de temps de service pour 15 h maximum, à cause du travail chez le client. Prévois de le faire après ton repos.');
+ if(week+T>3360)warns.push('Attention : ce trajet te ferait dépasser 56 h de conduite sur la semaine.');
+ const firstStop=ev.find(e=>e.k==='pause'||e.k==='nuit');
+ const c0=toMin(S.hours.cont), d0=toMin(S.hours.day);
+ return {ev,seg,warns,arr,T,km,amp1,maxEnd:new Date(pr.getTime()+900*6e4),
+  beforePause:Math.max(0,270-c0), leftToday:Math.max(0,firstCap(ev,d0,T)-d0), firstStop};
+}
+function firstCap(ev,d0,T){const n=ev.find(e=>e.k==='nuit');if(n)return n.day;return ((parseInt(S.hours.ext)||0)<2&&d0+T>540&&d0+T<=600)?600:540}
+
+const COL={drive:'var(--sky)',pause:'var(--orange)',nuit:'#3B4F66',trav:'#C59BFF'};
+const EVTXT={
+ dep:e=>['Départ',esc(S.mission.dep||'Position actuelle')],
+ pause:e=>['Pause 45 min','vers le km '+e.km+' · aire avec parking poids lourd'],
+ nuit:e=>['Étape du soir · repos 11 h','vers le km '+e.km+' · parking PL, douche, repas chaud'+(e.why==='amp'?' · limite des 15 h de service':e.day===600?' · journée prolongée à 10 h':'')],
+ rep:e=>['Reprise','après repos journalier'],
+ arr:e=>['Arrivée',esc((S.mission.client?S.mission.client+' · ':'')+(S.mission.dest||'Destination'))],
+ trav:e=>['Travail chez le client · '+dur(e.w),'chargement, déchargement : compte dans le temps de service'],
+ fin:e=>['Fin de service','amplitude '+dur(e.amp)+' sur 15 h maximum']
+};
+const EVCOL={dep:'#F2F5F8',pause:'var(--orange)',nuit:'#6F86A0',rep:'#F2F5F8',arr:'var(--ok)',trav:'#C59BFF',fin:'#F5D547'};
+
+function installTip(){
+ if(standalone||framed||S.hideInstall)return '';
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+ return `<div class="install" role="note"><span>${ios?'<b>Installer l\'appli :</b> dans Safari, touche le bouton Partager (carré avec flèche), puis « Sur l\'écran d\'accueil ».':'<b>Installer l\'appli :</b> menu du navigateur, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».'}</span><button id="hideInstall" aria-label="Masquer">×</button></div>`;
+}
+
+function vJournee(){
+ const P=plan(), now=new Date();
+ const total=P.seg.reduce((a,s)=>a+s.m,0)||1;
+ const stop=P.firstStop;
+ const hasNight=P.ev.some(e=>e.k==='nuit');
+ return `<div class="view">
+ ${installTip()}
+ ${S.exemple?'<p class="note">Exemple de mission : remplace-la par la tienne dans « Ma mission » ci-dessous.</p>':''}
+ <section class="card" aria-label="Heure d'arrivée">
+  <span class="lbl">Arrivée prévue${S.mission.dest?' à '+esc(S.mission.dest):''}</span>
+  <div class="row"><span class="big">${dayName(P.arr,now)}${clk(P.arr)}</span><span class="lbl">${P.km?P.km+' km · ':''}${dur(P.T)} de conduite</span></div>
+  <div class="bar" role="img" aria-label="Déroulé de la journée">${P.seg.map(s=>`<i style="width:${(s.m/total*100).toFixed(2)}%;background:${COL[s.k]}"></i>`).join('')}</div>
+  <div class="legend"><span style="--c:var(--sky)">Conduite</span><span style="--c:var(--orange)">Pause</span>${P.ev.some(e=>e.k==='trav')?'<span style="--c:#C59BFF">Travail</span>':''}${hasNight?'<span style="--c:#3B4F66">Repos de nuit</span>':''}</div>
+ </section>
+ <div class="grid3">
+  <div class="stat"><b>${dur(P.beforePause)}</b><span>avant la pause de 45 min</span></div>
+  <div class="stat"><b>${dur(P.leftToday)}</b><span>de conduite restante aujourd'hui</span></div>
+  <div class="stat"><b>${stop?clk(stop.t):'—'}</b><span>${stop?(stop.k==='nuit'?'arrêt pour la nuit':'prochaine pause')+' · km '+stop.km:'aucun arrêt obligatoire'}</span></div>
+  <div class="stat amp${P.amp1>900?' bad':''}"><b>${dur(P.amp1)} / 15 h</b><span>temps de service · fin au plus tard ${clk(P.maxEnd)}</span></div>
+ </div>
+ ${P.warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
+ <section class="card" aria-label="Déroulé">
+  <h2 style="margin:0;font-size:19px">Ta journée, étape par étape</h2>
+  <ol class="tl">${P.ev.map(e=>{const [a,b]=EVTXT[e.k](e);return `<li><span class="t">${clk(e.t)}</span><span class="dot" style="--c:${EVCOL[e.k]}"></span><span class="d"><b>${dayName(e.t,now)?'<span class="tag">'+dayName(e.t,now)+'</span> ':''}${a}</b><small>${b}</small></span></li>`}).join('')}</ol>
+  ${stop?`<div class="btns"><button class="btn ghost" data-ask="${stop.k==='nuit'?'nuit':'pause'}">${stop.k==='nuit'?'Où dormir ce soir ?':'Où faire ma pause ?'}</button></div>`:''}
+ </section>
+ <details class="mis" ${S.exemple?'open':''}><summary><span class="sumtxt">Ma mission<small>${esc(S.mission.dep||'Départ')} → ${esc(S.mission.dest||'Destination')} · ${esc(S.mission.km||'?')} km</small></span></summary><div class="fields">
+  <div class="trip"><span>${esc(S.mission.dep||'Départ')}</span><i></i><span>${esc(S.mission.dest||'Destination')}</span></div>
+  <label class="f c" style="--t:#D3F2DE;--k:#1F6B3A">Départ<input id="m-dep" value="${esc(S.mission.dep)}" placeholder="Ville de départ"></label>
+  <label class="f c" style="--t:#FBE3C7;--k:#C2701D">Destination<input id="m-dest" value="${esc(S.mission.dest)}" placeholder="Ville d'arrivée"></label>
+  <label class="f c" style="--t:#DCE6F7;--k:#1D5FA8">Client<input id="m-client" value="${esc(S.mission.client)}" placeholder="Facultatif"></label>
+  <label class="f c" style="--t:#D6EEFB;--k:#1D7FB8">Axes principaux<input id="m-route" value="${esc(S.mission.route)}" placeholder="ex. A10, A63"></label>
+  <label class="f c" style="--t:#FBF1C2;--k:#9A7A05">Distance (km)<input id="m-km" inputmode="numeric" value="${esc(S.mission.km)}"></label>
+  <label class="f c" style="--t:#D6EEFB;--k:#1D7FB8">Temps de conduite du trajet<input id="m-dur" type="time" value="${esc(S.mission.dur)}"></label>
+  <label class="f c" style="--t:#DCE6F7;--k:#1D5FA8">Heure de départ<input id="m-start" type="time" value="${esc(S.mission.start)}"></label>
+  <label class="f c" style="--t:#FBE3C7;--k:#C2701D">Péages sur le trajet<input id="m-peages" inputmode="numeric" value="${esc(S.mission.peages)}"></label>
+  <label class="f c full" style="--t:#EAE3FA;--k:#5B3FA8">Travail chez le client (chargement, déchargement)<input id="m-trav" type="time" value="${esc(S.mission.travail??'00:00')}"></label>
+  <p class="note full">Heure de départ vide = maintenant. Le temps de conduite vient de ton OT ou de ton GPS actuel : cette V1 n'a pas encore son propre calcul d'itinéraire.</p>
+ </div></details>
+ <details class="cpt"><summary><span class="sumtxt">Mes compteurs<small>chronotachygraphe et temps de service</small></span></summary><div class="fields">
+  <div class="tag2"><b>4 h 30 puis 45 min</b><b>9 h / jour</b><b>15 h de service</b><b>56 h / semaine</b></div>
+  <label class="f c full" style="--t:#EAE3FA;--k:#5B3FA8">Prise de service ce matin<input id="h-prise" type="time" value="${esc(S.hours.prise??'06:00')}"></label>
+  <label class="f c" style="--t:#D6EEFB;--k:#1D7FB8">Conduite depuis la dernière pause<input id="h-cont" type="time" value="${esc(S.hours.cont)}"></label>
+  <label class="f c" style="--t:#DCE6F7;--k:#1D5FA8">Conduite aujourd'hui<input id="h-day" type="time" value="${esc(S.hours.day)}"></label>
+  <label class="f c" style="--t:#D3F2DE;--k:#1F6B3A">Conduite cette semaine (h)<input id="h-week" inputmode="numeric" value="${Math.round(toMin(S.hours.week)/60)}"></label>
+  <label class="f c" style="--t:#FBF1C2;--k:#9A7A05">Journées à 10 h déjà prises<select id="h-ext">${[0,1,2].map(n=>`<option ${+S.hours.ext===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <p class="note full">Règles appliquées : 4 h 30 de conduite puis 45 min de pause, 9 h par jour (10 h deux fois par semaine si ça permet d'arriver), repos de nuit de 11 h, 56 h par semaine, et 15 h maximum de temps de service (amplitude) entre la prise et la fin de service, pauses et travail compris. Ton chronotachygraphe reste la référence.</p>
+ </div></details>
+ <p class="note" style="text-align:center">Road Company V1 · version installable</p>
+ </div>`;
+}
+
+function vCamion(){
+ const t=S.truck, fr=v=>String(v).replace('.',',');
+ if(t.type==='Semi-remorque')t.type='Tracteur + semi-remorque';
+ const semi=!['Porteur','Camping-car'].includes(t.type);
+ const tiles=[['Hauteur',fr(t.h)+' m','#F2A65A'],['Largeur',fr(t.l)+' m','#7CC8F2'],['Longueur',fr(t.L)+' m','#5FD08A'],['Poids total',fr(t.p)+' t','#F5D547']];
+ return `<div class="view">
+ <section class="truck" aria-label="Mon véhicule">
+  <div class="tk-head"><span class="pill">${esc(t.type)}</span><span class="pill en">${esc(t.energie)}</span></div>
+  <div class="plates">
+   <div class="pl" style="--c:#1F6B3A"><span>${semi?'Tracteur':'Véhicule'}</span><b class="plate${t.immat?'':' empty'}">${esc(t.immat||'À renseigner')}</b></div>
+   ${semi?`<div class="pl" style="--c:#F2A65A"><span>Semi-remorque</span><b class="plate${t.immatR?'':' empty'}">${esc(t.immatR||'À renseigner')}</b></div>`:''}
+  </div>
+  <svg viewBox="0 0 400 190" role="img" aria-label="Silhouette du véhicule avec ses dimensions">
+   <rect x="0" y="150" width="400" height="40" fill="#2B5F86"/>
+   <rect x="34" y="40" width="236" height="96" rx="6" fill="#FFFFFF"/>
+   <rect x="34" y="40" width="236" height="12" rx="4" fill="#E3EAF0"/>
+   <text x="152" y="98" fill="#1F6B3A" font-family="Space Grotesk,sans-serif" font-size="24" font-weight="700" text-anchor="middle">ROAD COMPANY</text>
+   <path d="M276 62 h46 l26 34 v40 h-72z" fill="#1F6B3A"/>
+   <path d="M286 70 h31 l18 24 h-49z" fill="#BFE6FA"/>
+   <rect x="276" y="128" width="78" height="8" fill="#174F2B"/>
+   <g fill="#14202B"><circle cx="80" cy="142" r="15"/><circle cx="116" cy="142" r="15"/><circle cx="152" cy="142" r="15"/><circle cx="300" cy="142" r="15"/><circle cx="334" cy="142" r="15"/></g>
+   <g fill="#C9D2DA"><circle cx="80" cy="142" r="6"/><circle cx="116" cy="142" r="6"/><circle cx="152" cy="142" r="6"/><circle cx="300" cy="142" r="6"/><circle cx="334" cy="142" r="6"/></g>
+   <path d="M18 40 V136 M12 40 h12 M12 136 h12" stroke="#F2A65A" stroke-width="3"/>
+   <text x="10" y="30" fill="#F2A65A" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="700">${esc(fr(t.h))} m</text>
+   <path d="M34 176 H354 M34 170 v12 M354 170 v12" stroke="#5FD08A" stroke-width="3"/>
+   <text x="194" y="172" fill="#5FD08A" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#2B5F86" stroke-width="6">${esc(fr(t.L))} m</text>
+  </svg>
+  <div class="tiles">${tiles.map(([a,b,c])=>`<div class="tile" style="background:${c}"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
+  <p class="tk-note">Ces gabarits serviront aux alertes ponts, tunnels et routes interdites dès que le calcul d'itinéraire sera branché.</p>
+ </section>
+ <section class="card light veh"><h2 class="veh-h">Modifier mon véhicule</h2><div class="fields">
+  <label class="f c full" style="--t:#DCE6F7;--k:#1D5FA8">Type de véhicule<select id="t-type">${['Tracteur + semi-remorque','Porteur','Porte-engin','Convoi exceptionnel','Camping-car'].map(o=>`<option ${t.type===o?'selected':''}>${o}</option>`).join('')}</select></label>
+  <label class="f c" style="--t:#D3F2DE;--k:#1F6B3A">Immatriculation ${semi?'tracteur':'du véhicule'}<input id="t-immat" value="${esc(t.immat)}" placeholder="AB-123-CD" autocapitalize="characters"></label>
+  ${semi?`<label class="f c" style="--t:#FBE3C7;--k:#C2701D">Immatriculation semi-remorque<input id="t-immatR" value="${esc(t.immatR||'')}" placeholder="EF-456-GH" autocapitalize="characters"></label>`:''}
+  <label class="f c" style="--t:#FBE3C7;--k:#C2701D">Hauteur (m)<input id="t-h" inputmode="decimal" value="${esc(t.h)}"></label>
+  <label class="f c" style="--t:#D6EEFB;--k:#1D7FB8">Largeur (m)<input id="t-l" inputmode="decimal" value="${esc(t.l)}"></label>
+  <label class="f c" style="--t:#D3F2DE;--k:#1F6B3A">Longueur (m)<input id="t-L" inputmode="decimal" value="${esc(t.L)}"></label>
+  <label class="f c" style="--t:#FBF1C2;--k:#9A7A05">Poids total (t)<input id="t-p" inputmode="decimal" value="${esc(t.p)}"></label>
+  <label class="f c full" style="--t:#D3F2DE;--k:#1F6B3A">Énergie<select id="t-energie">${['Gazole','Électrique','GNV','HVO'].map(o=>`<option ${t.energie===o?'selected':''}>${o}</option>`).join('')}</select></label>
+ </div></section>
+ </div>`;
+}
+
+/* ---- Conduite : démo + GPS réel ---- */
+const IC={
+ exit:'<svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 60 V34 C20 22 27 16 38 16 H48" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M40 5 L52 16 L40 27" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ rb:'<svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="26" r="11" stroke="#fff" stroke-width="6" fill="none"/><path d="M32 60 V37" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M40 18 L52 8 M44 6 H53 V15" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ up:'<svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 60 V10 M16 26 L32 8 L48 26" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ sRight:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V12c0-3 2-5 5-5h8M15 3l4 4-4 4"/></svg>',
+ sUp:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4M6 10l6-6 6 6"/></svg>',
+ ne:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+};
+function tile(){
+ const bl=[];for(let i=0;i<5;i++)for(let j=0;j<6;j++){bl.push(`<rect x="${95+i*60}" y="${120+j*85}" width="${38+(i*j)%14}" height="${50+(i+j)%3*8}" fill="#B4AC9C"/>`)}
+ const wh=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){wh.push(`<rect x="${640+i*95}" y="${110+j*100}" width="70" height="${55+j*6}" fill="#D7D3CA"/>`)}
+ const tr=[];for(let k=0;k<70;k++){const x=(k*137)%1000,y=(k*251)%1000;if(Math.abs(x-500)>70&&!(x>80&&x<420&&y>100&&y<640)&&!(x>620&&x<930&&y>90&&y<420))tr.push(`<circle cx="${x}" cy="${y}" r="${10+k%9}" fill="#2E4A2A"/>`)}
+ return `<rect width="1000" height="1000" fill="#5B6943"/>
+ <rect x="0" y="660" width="430" height="340" fill="#6C7A4C"/><rect x="580" y="480" width="420" height="300" fill="#76784F"/><rect x="600" y="800" width="400" height="200" fill="#617147"/>
+ <rect x="80" y="100" width="340" height="540" fill="#958E80"/>${bl.join('')}
+ <path d="M80 300 H420 M80 470 H420 M250 100 V640" stroke="#CFC8B8" stroke-width="8"/>
+ <rect x="620" y="90" width="310" height="330" fill="#A19C92"/>${wh.join('')}
+ ${tr.join('')}
+ <path d="M522 700 C 600 600, 640 470, 600 360" stroke="#E6DFC4" stroke-width="20" fill="none"/>
+ <path d="M478 140 C 400 220, 370 300, 410 350" stroke="#E6DFC4" stroke-width="20" fill="none"/>
+ <rect x="470" y="0" width="60" height="1000" fill="#E2DABB"/>
+ <path d="M474 0V1000M526 0V1000" stroke="#7E8B5A" stroke-width="3"/>
+ <rect x="486" y="0" width="28" height="1000" fill="#4FB3F0"/>
+ <rect x="0" y="335" width="1000" height="26" fill="#D8D1C1"/><rect x="0" y="361" width="1000" height="6" fill="rgba(0,0,0,.25)"/>
+ <text x="150" y="327" fill="#fff" stroke="#3A3A2E" stroke-width="5" paint-order="stroke" font-family="Inter,sans-serif" font-size="30" font-weight="700">Avenue du Parc</text>
+ <rect x="560" y="860" width="150" height="80" rx="6" fill="#9A9C98"/><path d="M570 880h130M570 900h130M570 920h130" stroke="#C9CBC6" stroke-width="3" stroke-dasharray="14 8"/>
+ <path d="M526 860 C 545 860, 550 880, 560 890" stroke="#E6DFC4" stroke-width="12" fill="none"/>
+ <rect x="720" y="870" width="44" height="44" rx="8" fill="#2D6BD6"/><text x="742" y="903" fill="#fff" font-family="Inter,sans-serif" font-size="30" font-weight="800" text-anchor="middle">P</text>
+ <text x="775" y="903" fill="#fff" stroke="#2E3A26" stroke-width="5" paint-order="stroke" font-family="Inter,sans-serif" font-size="26" font-weight="700">Aire PL</text>`;
+}
+const SCRIPT=[
+ {s:0,a:'info',ic:'GO',big:'C\'est parti',sm:()=>'Démo · arrivée prévue à '+hhmm(plan().arr),say:()=>'C\'est parti. Arrivée prévue à '+clk(plan().arr).replace(' h ',' heures ')+'.'},
+ {s:3,a:'peage',ic:'€',big:'Péage à 1 000 m',sm:'Télépéage à gauche · 30 km/h',say:'Péage dans mille mètres. Commence à ralentir.',blink:1},
+ {s:5,a:'peage',ic:'€',big:'Péage à 800 m',sm:'Télépéage à gauche · 30 km/h',say:'Péage dans huit cents mètres.',blink:1},
+ {s:8,a:'peage',ic:'€',big:'Péage à 400 m',sm:'Passage télépéage à 30 km/h',say:'Péage dans quatre cents mètres. Télépéage à trente.',blink:1},
+ {s:16,a:'radar',ic:'ZC',big:'Zone de contrôle',sm:'Signalée par la communauté il y a 12 min',say:'Zone de contrôle signalée devant.'},
+ {s:20,a:'limit',ic:'70',big:'Limitation à 70',sm:'Baisse locale sur 2 km',say:'Attention, la vitesse passe à soixante-dix sur deux kilomètres.',lim:70},
+ {s:27,lim:90},
+ {s:30,say:()=>'Dans mille mètres, prends la sortie 12, '+exitDir()+'. Place-toi sur la voie de droite.'},
+ {s:32,say:'Dans huit cents mètres, sortie 12.'},
+ {s:36,say:'Dans quatre cents mètres, prends la sortie 12.'},
+ {s:40,lim:50,say:'Au rond-point, prends la deuxième sortie.'},
+ {s:44,a:'fog',ic:'≋',big:'Brouillard dans 2 km',sm:'Visibilité réduite à 150 m · feux de brouillard',say:'Brouillard dans deux kilomètres, visibilité réduite. Garde tes distances.',fog:1},
+ {s:52,a:'info',ic:'P',big:()=>'Pause dans '+dur(Math.min(20,plan().beforePause||20)),sm:'Aire poids lourd avec douche et restaurant',say:'Pense à ta pause bientôt. Une aire poids lourd arrive, avec douche et restaurant.',fog:0},
+ {s:60,end:1}
+];
+let sim=null, gps=null, raf=0, off=0, wake=null;
+const hhmm=d=>d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+const exitDir=()=>'direction '+(S.mission.dest||'destination');
+function speak(txt){ if(!S.voice)return; try{const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){} }
+async function keepAwake(on){
+ try{
+  if(on&&'wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}
+  if(!on&&wake){await wake.release();wake=null}
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(sim||gps))keepAwake(true)});
+
+function vConduite(){
+ const T=tile();
+ const running=sim||gps;
+ return `<div class="drive" id="drive">
+ <div class="mapw" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice"><g id="tiles"><g>${T}</g><g transform="translate(0 -1000)">${T}</g><g transform="translate(0 -2000)">${T}</g></g></svg></div>
+ <div class="fog" id="fog"></div>
+ <div class="hud">
+  <svg class="me" width="86" height="70" viewBox="0 0 86 70" aria-hidden="true"><ellipse cx="43" cy="44" rx="42" ry="24" fill="rgba(235,238,240,.75)"/><path d="M43 6 L64 54 L43 45 L22 54 Z" fill="#2D6BD6" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+  <div class="man" role="status" aria-live="polite">
+   <div class="top"><div class="ar"><span id="mIco">${IC.exit}</span><span class="dist" id="mD"></span></div>
+    <div><span class="ex" id="mEx">12 ${IC.ne}</span><div class="dir" id="mDir"></div></div></div>
+   <div class="puis" id="mPuis"></div>
+  </div>
+  <div class="side">
+   <button class="rb" id="copBtn" aria-label="Parler au copilote"><svg viewBox="0 0 24 24" fill="none" stroke="#1F6B3A" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <button class="rb" id="dayBtn" aria-label="Ma journée"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
+   <button class="rb" id="voiceBtn" aria-label="Voix" aria-pressed="${S.voice}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+   <button class="rb" id="repBtn" aria-label="Signaler"><svg viewBox="0 0 24 24" fill="none" stroke="#C98A0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v6M9 13h6"/></svg></button>
+  </div>
+  <div id="alert" class="alert" hidden></div>
+  <div class="spd" id="spd" role="img" aria-label="Vitesse"><span class="lim" id="spdL">90</span><span><b id="spdV">0</b><span id="spdU">km/h</span></span></div>
+  <div class="sum"><div><div class="rt" id="sT"></div><div class="sub" id="sS"></div><div class="pz" id="sP"></div></div>
+   <div class="acts">
+    <button class="stop ${running?'':'go'}" id="gpsBtn">${running?'Arrêter':'Rouler'}</button>
+    <button class="demo" id="simBtn" ${running?'hidden':''}>Démo</button>
+   </div></div>
+ </div></div>`;
+}
+function updateHud(){
+ if(!$('#mD'))return;
+ const P=plan();
+ if(gps){
+  const left=Math.max(0,P.km-gps.dist);
+  const ratio=P.km?Math.min(1,gps.dist/P.km):0;
+  const tLeft=P.T*(1-ratio);
+  const arr=new Date(Date.now()+tLeft*6e4);
+  const f=left>=1?[left.toFixed(left>=10?0:1).replace('.',','),'km']:[String(Math.round(left*20)*50),'m'];
+  $('#mD').innerHTML=esc(f[0])+'<small>'+f[1]+'</small>';
+  $('#mEx').hidden=true; $('#mIco').innerHTML=IC.up;
+  $('#mDir').textContent='Vers '+(S.mission.dest||'destination')+(S.mission.route?' · '+S.mission.route:'');
+  $('#mPuis').innerHTML='<span class="gpsdot"></span>'+(gps.fix?'GPS actif · guidage bientôt':'Recherche du GPS…');
+  const driven=(Date.now()-gps.t0)/6e4;
+  $('#sT').textContent=dur(tLeft);
+  $('#sS').textContent=Math.round(left)+' km · '+hhmm(arr);
+  const pz=P.beforePause-gps.moving;
+  $('#sP').textContent=pz>0?'Pause dans '+dur(pz):'Pause à faire maintenant';
+  if(pz<=15&&pz>0&&!gps.warned15){gps.warned15=1;showAlert({a:'info',ic:'P',big:'Pause dans '+dur(pz),sm:'Repère une aire avec parking poids lourd'});speak('Pense à ta pause, il te reste environ '+Math.round(pz)+' minutes de conduite.')}
+  if(pz<=0&&!gps.warned0){gps.warned0=1;showAlert({a:'limit',ic:'45',big:'Pause de 45 min',sm:'Tu arrives à 4 h 30 de conduite'});speak('Tu arrives à quatre heures trente de conduite. Il faut faire ta pause de quarante-cinq minutes.')}
+  const v=Math.round(gps.v||0);
+  $('#spdV').textContent=v;$('#spdL').textContent='–';$('#spdL').classList.add('unk');$('#spd').classList.remove('over');
+  $('#spd').setAttribute('aria-label',v+' km/h, limitation pas encore connue');
+  void driven;
+  return;
+ }
+ $('#spdL').classList.remove('unk');
+ const s=sim?sim.s:0, pre=s<40;
+ const d=pre?Math.max(0,4-s*0.1):Math.max(0,1.2-(s-40)*0.06);
+ const f=d>=1?[d.toFixed(1).replace('.',','),'km']:[String(Math.round(d*20)*50),'m'];
+ $('#mD').innerHTML=esc(f[0])+'<small>'+f[1]+'</small>';
+ $('#mEx').hidden=!pre; $('#mIco').innerHTML=pre?IC.exit:IC.rb;
+ $('#mDir').textContent=pre?('Sortie 12 · '+exitDir().replace(/^d/,'D')+(S.mission.route?' · '+S.mission.route:'')):'Rond-point · 2e sortie';
+ $('#mPuis').innerHTML='Puis '+(pre?IC.sRight:IC.sUp);
+ const km=s*0.1, gone=km/80*60;
+ $('#sT').textContent=dur(Math.max(0,P.T-gone));
+ $('#sS').textContent=Math.max(0,Math.round(P.km-km))+' km · '+hhmm(P.arr);
+ $('#sP').textContent=P.beforePause>0?'Pause dans '+dur(Math.max(0,P.beforePause-gone)):'Pause à faire maintenant';
+ const v=sim?Math.round(sim.v):0, lim=sim?sim.lim:90;
+ $('#spdV').textContent=v;$('#spdL').textContent=lim;$('#spd').classList.toggle('over',v>lim+2);
+ $('#spd').setAttribute('aria-label',v+' km/h, limite '+lim);
+}
+function showAlert(e){
+ const el=$('#alert'); if(!el)return;
+ const v=x=>typeof x==='function'?x():x;
+ el.className='alert a-'+e.a+(e.blink?' blink':'');
+ el.innerHTML=`<span class="ic">${esc(e.ic)}</span><span><big>${esc(v(e.big))}</big><small>${esc(v(e.sm))}</small></span>`;
+ el.hidden=false;
+ clearTimeout(showAlert.t); showAlert.t=setTimeout(()=>{el.hidden=true},e.blink?2600:6000);
+}
+function simStep(){
+ if(!sim)return; sim.s++;
+ for(const e of SCRIPT)if(e.s===sim.s){
+  if(e.end){stopAll();showAlert({a:'info',ic:'OK',big:'Fin de la démo',sm:'Touche « Rouler » pour utiliser le vrai GPS'});return}
+  if(e.lim)sim.lim=e.lim;
+  if(e.fog!==undefined){const f=$('#fog');if(f)f.style.opacity=e.fog?'1':'0'}
+  if(e.a)showAlert(e);
+  const sy=typeof e.say==='function'?e.say():e.say; if(sy)speak(sy);
+ }
+ const target=(sim.s>=8&&sim.s<=13)?30:sim.s>=40?48:sim.lim-2;
+ sim.v+=Math.max(-8,Math.min(6,target-sim.v));
+ updateHud();
+}
+function loop(t){
+ const r=sim||gps; if(!r)return;
+ const dt=Math.min(.1,(t-(loop.l||t))/1000);loop.l=t;
+ off=(off+(r.v||0)*dt*4)%1000;
+ const g=$('#tiles');if(g)g.setAttribute('transform','translate(0 '+off.toFixed(1)+')');
+ raf=requestAnimationFrame(loop);
+}
+function setButtons(){
+ const b=$('#gpsBtn'),d=$('#simBtn'),on=sim||gps;
+ if(b){b.textContent=on?'Arrêter':'Rouler';b.classList.toggle('go',!on)}
+ if(d)d.hidden=!!on;
+}
+function startSim(){sim={s:-1,v:0,lim:90};speak(' ');simStep();sim.iv=setInterval(simStep,1000);loop.l=0;raf=requestAnimationFrame(loop);keepAwake(true);setButtons()}
+
+const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.latitude-a.latitude),dLo=r(b.longitude-a.longitude);const h=Math.sin(dLa/2)**2+Math.cos(r(a.latitude))*Math.cos(r(b.latitude))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function startGps(){
+ if(!('geolocation' in navigator)){showAlert({a:'limit',ic:'!',big:'GPS indisponible',sm:'Ce navigateur ne donne pas la position'});return}
+ gps={v:0,dist:0,last:null,lastT:0,t0:Date.now(),moving:0,fix:false,iv:0};
+ speak('C\'est parti. Je suis ta vitesse et tes temps de conduite.');
+ gps.id=navigator.geolocation.watchPosition(p=>{
+  if(!gps)return;
+  const c=p.coords, now=p.timestamp||Date.now();
+  gps.fix=true;
+  let v=(c.speed!=null&&c.speed>=0)?c.speed*3.6:null;
+  if(gps.last&&c.accuracy<60){
+   const d=hav(gps.last,c), dt=(now-gps.lastT)/3600000;
+   if(v===null&&dt>0)v=d/dt;
+   if(d>0.005&&d<5){gps.dist+=d}
+  }
+  if(!gps.last||c.accuracy<60){gps.last={latitude:c.latitude,longitude:c.longitude};gps.lastT=now}
+  gps.v=v===null?gps.v:Math.max(0,Math.min(130,v));
+  updateHud();
+ },err=>{
+  if(err.code===3)return;
+  const msg=err.code===1?'Autorise la position pour Road Company dans Réglages':'Signal GPS faible, je réessaie';
+  showAlert({a:'limit',ic:'!',big:err.code===1?'Position refusée':'GPS perdu',sm:msg});
+  if(err.code===1)stopAll();
+ },{enableHighAccuracy:true,maximumAge:1000});
+ // temps de conduite réel : compte les minutes où le camion roule (> 5 km/h)
+ gps.iv=setInterval(()=>{if(!gps)return;if(gps.lastT&&Date.now()-gps.lastT>6000)gps.v=0;if(gps.v>5)gps.moving+=1/60;updateHud()},1000);
+ loop.l=0;raf=requestAnimationFrame(loop);keepAwake(true);setButtons();updateHud();
+}
+function stopAll(){
+ if(sim){clearInterval(sim.iv);sim=null}
+ if(gps){
+  try{navigator.geolocation.clearWatch(gps.id)}catch(e){}
+  clearInterval(gps.iv);
+  // reporte le temps roulé dans les compteurs
+  const m=Math.round(gps.moving);
+  if(m>0){
+   const add=(k)=>{const t=toMin(S.hours[k])+m;S.hours[k]=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+   add('cont');add('day');
+   const w=toMin(S.hours.week)+m;S.hours.week=String(Math.floor(w/60)).padStart(2,'0')+':'+String(w%60).padStart(2,'0');
+   const kmLeft=Math.max(0,(parseFloat(S.mission.km)||0)-gps.dist);
+   if(S.mission.km){const T=toMin(S.mission.dur),r=(parseFloat(S.mission.km)||0)?kmLeft/(parseFloat(S.mission.km)):1;S.mission.km=String(Math.round(kmLeft));const nt=Math.round(T*r);S.mission.dur=String(Math.floor(nt/60)).padStart(2,'0')+':'+String(nt%60).padStart(2,'0')}
+   S.mission.start='';S.exemple=false;save();
+   setTimeout(()=>showAlert({a:'info',ic:'OK',big:dur(m)+' de conduite ajoutées',sm:'Compteurs et mission mis à jour'}),50);
+  }
+  gps=null;
+ }
+ cancelAnimationFrame(raf);keepAwake(false);
+ try{speechSynthesis.cancel()}catch(e){}
+ const f=$('#fog');if(f)f.style.opacity='0';
+ setButtons();updateHud();
+}
+
+/* ---- Copilote ---- */
+const chat=[];let sampleFn=null, canSearch=false, busy=false;
+function ctx(){
+ const P=plan(),t=S.truck,m=S.mission;
+ return `Tu es le copilote de Road Company, une appli pour chauffeurs poids lourds en France. Réponds en français, tutoie le chauffeur, phrases courtes et concrètes (il peut être en train de conduire), pas de markdown, pas de listes longues.
+Véhicule : ${t.type}, immatriculation tracteur ${t.immat||'non renseignée'}, semi-remorque ${t.immatR||'non renseignée'}, hauteur ${t.h} m, largeur ${t.l} m, longueur ${t.L} m, ${t.p} t, ${t.energie}.
+Mission : de ${m.dep||'?'} à ${m.dest||'?'}${m.client?' (client '+m.client+')':''}, axes ${m.route||'?'}, ${m.km} km, ${dur(P.T)} de conduite, ${m.peages||0} péage(s).
+Heure actuelle : ${clk(new Date())}. Conduite continue : ${S.hours.cont}, aujourd'hui : ${S.hours.day}.
+Prise de service : ${S.hours.prise??'06:00'}, amplitude (temps de service) max 15 h, fin de service au plus tard ${clk(P.maxEnd)}, amplitude prévue ${dur(P.amp1)}.
+Plan calculé : ${P.ev.map(e=>EVTXT[e.k](e)[0]+' '+clk(e.t)+(e.km?' (km '+e.km+')':'')).join(' ; ')}.
+Pour un lieu (aire, parking PL, douche, restaurant), estime la ville proche du kilomètre indiqué sur l'axe donné et propose des endroits réels accessibles aux poids lourds. Si tu n'es pas sûr qu'un lieu accepte les PL, dis-le.`;
+}
+/* Réponses intégrées, sans connexion */
+function localAnswer(q){
+ const P=plan(), m=S.mission, t=S.truck, x=q.toLowerCase();
+ const night=P.ev.find(e=>e.k==='nuit'), pause=P.ev.find(e=>e.k==='pause');
+ const has=(...w)=>w.some(k=>x.includes(k));
+ if(has('dormir','nuit','soir','coucher','étape')){
+  if(night)return `Ton étape du soir tombe vers ${clk(night.t)}, autour du km ${night.km}${m.route?' sur l\'axe '+m.route:''}. Vise une aire avec parking poids lourd sécurisé, douche et resto. Tu repars après 11 h de repos, vers ${clk(new Date(night.t.getTime()+660*6e4))}.`;
+  return `Pas besoin de dormir en route : tu arrives à ${clk(P.arr)}${m.dest?' à '+m.dest:''}. Si tu dors sur place, cherche un parking PL près du client pour être prêt à l'ouverture.`;
+ }
+ if(has('douche','repas','manger','resto','chaud')){
+  const e=night||pause;
+  if(e)return `Ton prochain arrêt est ${e.k==='nuit'?'l\'étape du soir':'la pause'} vers ${clk(e.t)}, km ${e.km}. C'est là qu'il faut viser douche et repas chaud : les grandes aires d'autoroute ont souvent les deux.`;
+  return `Aucun arrêt obligatoire avant l'arrivée à ${clk(P.arr)}. Douche et repas plutôt à destination.`;
+ }
+ if(has('pause','45')){
+  if(P.beforePause<=0)return 'Tu as déjà tes 4 h 30 : pause de 45 minutes maintenant.';
+  return `Il te reste ${dur(P.beforePause)} avant la pause de 45 minutes${pause?', vers '+clk(pause.t)+' au km '+pause.km:''}.`;
+ }
+ if(has('heure','retard','arriv','à l\'heure','temps')){
+  return `Arrivée prévue à ${clk(P.arr)}${dayName(P.arr,new Date())?' ('+dayName(P.arr,new Date()).trim()+')':''}${m.dest?' à '+m.dest:''}, avec ${dur(P.T)} de conduite. Les pauses obligatoires sont déjà comptées.`;
+ }
+ if(has('péage','peage','télépéage')){
+  const n=parseInt(m.peages)||0;
+  return n?`Tu as ${n} péage${n>1?'s':''} sur le trajet${m.route?' ('+m.route+')':''}. Je t'annoncerai chaque péage à 1 000, 800 et 400 m dès que le guidage sera branché. Télépéage à 30 km/h.`:'Aucun péage renseigné pour ce trajet.';
+ }
+ if(has('amplitude','service','15')){
+  return `Temps de service prévu : ${dur(P.amp1)} sur 15 h maximum. Fin de service au plus tard à ${clk(P.maxEnd)}.${P.amp1>900?' Attention, tu dépasses : décale le travail chez le client.':''}`;
+ }
+ if(has('hauteur','largeur','longueur','poids','gabarit','dimension','camion','immat')){
+  return `${t.type}${t.immat?', tracteur '+t.immat:''}${t.immatR?', semi '+t.immatR:''}. Hauteur ${String(t.h).replace('.',',')} m, largeur ${String(t.l).replace('.',',')} m, longueur ${String(t.L).replace('.',',')} m, ${String(t.p).replace('.',',')} tonnes.`;
+ }
+ if(has('semaine','56')){
+  const w=toMin(S.hours.week);
+  return `Tu as ${dur(w)} de conduite cette semaine, il te reste ${dur(Math.max(0,3360-w))} avant les 56 h.`;
+ }
+ return 'Pour l\'instant je réponds sur ta journée : arrivée, pauses, étape du soir, péages, temps de service, semaine et gabarit du camion. Les recherches de vrais lieux (parkings, restos) viendront avec la version connectée.';
+}
+function vCopilote(){
+ const Q=[['Où dormir ce soir ?','#9DB4FF'],['Est-ce que je suis à l\'heure ?','#7CC8F2'],['Douche et repas chaud à mon étape','#F2A65A'],['Combien de péages et lesquels ?','#F5D547'],['Quelle amplitude il me reste ?','#C59BFF'],['Vérifie-moi la hauteur','#5FD08A']];
+ return `<div class="view">
+ <section class="cop-hero"><div class="mic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F6B3A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+  <div><h2>Ton copilote</h2><p>Il connaît ta mission, ton camion et tes heures. Sur iPhone, appuie sur le micro du clavier pour dicter.</p></div></section>
+ <div class="btns">${Q.map(([q,c])=>`<button class="chip2" style="background:${c}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <div class="chat" id="chat" aria-live="polite">${chat.length?chat.map(c=>`<div class="msg ${c.r==='user'?'me':'ai'}">${esc(c.c)}${c.src?c.src:''}</div>`).join(''):'<div class="msg ai">Salut ! Pose-moi ta question ou touche une des bulles de couleur.</div>'}</div>
+ <form class="ask" id="askF"><input id="askI" placeholder="Ta question…" autocomplete="off" enterkeyhint="send" aria-label="Ta question"><button class="btn" ${busy?'disabled':''}>Envoyer</button></form>
+ <p class="note" id="copNote">${sampleFn?'Copilote connecté à Claude : il peut chercher de vrais lieux.':'Copilote intégré : il répond sur ta journée, même sans réseau.'}</p>
+ </div>`;
+}
+async function ask(q){
+ if(busy||!q.trim())return;
+ if(!sampleFn){
+  chat.push({r:'user',c:q});const r=localAnswer(q);chat.push({r:'assistant',c:r});render();speak(r);return;
+ }
+ busy=true;chat.push({r:'user',c:q});const a={r:'assistant',c:'…'};chat.push(a);render();
+ try{
+  const turns=chat.slice(0,-1).map((c,i)=>({role:c.r,content:i===0?ctx()+'\n\nQuestion : '+c.c:c.c}));
+  const res=await sampleFn(turns,{webSearch:canSearch,cache:false,onText:({text})=>{a.c=text;const els=document.querySelectorAll('.msg.ai');const l=els[els.length-1];if(l)l.textContent=text}});
+  a.c=res.text;
+  if(res.sources&&res.sources.length)a.src='<br><br>'+res.sources.slice(0,4).filter(s=>/^https?:\/\//.test(s.url)).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('<br>');
+ }catch(e){a.c=localAnswer(q)}
+ busy=false;render();
+}
+
+/* ---- Rendu ---- */
+let view='journee';
+try{const h=location.hash.slice(1);if(['journee','conduite','copilote','camion'].includes(h))view=h}catch(e){}
+function render(){
+ const m=$('#main');
+ m.innerHTML=view==='journee'?vJournee():view==='camion'?vCamion():view==='conduite'?vConduite():vCopilote();
+ m.style.overflowY=view==='conduite'?'hidden':'auto';
+ document.body.classList.toggle('driving',view==='conduite');
+ if(view==='conduite')updateHud();
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'));
+ if(view==='copilote'){const c=$('#chat');if(c)c.lastElementChild?.scrollIntoView({block:'end'})}
+}
+function go(v){if(v!==view&&sim){clearInterval(sim.iv);sim=null;cancelAnimationFrame(raf);try{speechSynthesis.cancel()}catch(e){}}view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render();$('#main').scrollTop=0;if(v==='conduite'&&gps){loop.l=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+
+const MAP={'m-dep':['mission','dep'],'m-dest':['mission','dest'],'m-client':['mission','client'],'m-route':['mission','route'],'m-km':['mission','km'],'m-dur':['mission','dur'],'m-start':['mission','start'],'m-peages':['mission','peages'],
+'h-prise':['hours','prise'],'m-trav':['mission','travail'],'h-cont':['hours','cont'],'h-day':['hours','day'],'h-ext':['hours','ext'],
+'t-immat':['truck','immat'],'t-immatR':['truck','immatR'],'t-type':['truck','type'],'t-h':['truck','h'],'t-l':['truck','l'],'t-L':['truck','L'],'t-p':['truck','p'],'t-energie':['truck','energie']};
+document.addEventListener('change',e=>{
+ const id=e.target.id;
+ if(id==='h-week'){const h=parseFloat(e.target.value)||0;S.hours.week=String(Math.floor(h)).padStart(2,'0')+':00'}
+ else if(MAP[id]){const [g,k]=MAP[id];const isP=k==='immat'||k==='immatR';S[g][k]=isP?e.target.value.trim().toUpperCase():e.target.value.trim().replace(',', g==='truck'&&k!=='type'&&k!=='energie'?'.':',')}
+ else return;
+ if(id.startsWith('m-')||id.startsWith('h-'))S.exemple=false;
+ save();
+ clearTimeout(window.__rr);window.__rr=setTimeout(()=>{
+ const y=$('#main').scrollTop, open=[...document.querySelectorAll('details')].map(d=>d.open);
+ render(); document.querySelectorAll('details').forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]}); $('#main').scrollTop=y;},0);
+});
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const bt=t.closest&&t.closest('button');const bid=bt&&bt.id;
+ if(bid==='gpsBtn'){(sim||gps)?stopAll():startGps()}
+ else if(bid==='simBtn'){startSim()}
+ else if(bid==='hideInstall'){S.hideInstall=true;save();render()}
+ else if(bid==='voiceBtn'){S.voice=!S.voice;save();bt.setAttribute('aria-pressed',S.voice);if(!S.voice)try{speechSynthesis.cancel()}catch(x){}}
+ else if(bid==='copBtn'){go('copilote')}
+ else if(bid==='dayBtn'){go('journee')}
+ else if(bid==='repBtn'){showAlert({a:'info',ic:'+',big:'Signalement',sm:'Radar, bouchon, accident, gabarit : bientôt disponible'})}
+ else if(t.dataset&&t.dataset.q){go('copilote');ask(t.dataset.q)}
+ else if(t.dataset&&t.dataset.ask){go('copilote');ask(t.dataset.ask==='nuit'?'Où dormir ce soir ? Propose 2 ou 3 parkings poids lourds près de mon étape du soir, avec douche et repas chaud si possible.':'Où faire ma pause de 45 min ? Propose 2 ou 3 aires avec parking poids lourd près du kilomètre prévu.')}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='askF'){e.preventDefault();const i=$('#askI');const q=i.value;i.value='';ask(q)}});
+
+const tick=()=>{const d=new Date();$('#clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+tick();setInterval(tick,15000);
+setInterval(()=>{if(view==='journee'&&!S.mission.start&&!document.activeElement?.closest('input,select'))render()},60000);
+render();
+
+/* Copilote Claude quand l'appli est ouverte dans Claude */
+(async()=>{try{
+ const s=await window.claude?.use?.('sample'); if(!s)return;
+ sampleFn=s; try{const l=await s.limits();canSearch=!!(l&&l.webSearch)}catch(e){}
+ const n=$('#copNote'); if(n)n.textContent='Copilote connecté à Claude : il peut chercher de vrais lieux.';
+}catch(e){}})();
+
+/* Hors connexion */
+if('serviceWorker' in navigator&&!framed&&location.protocol==='https:'){
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
+}
+</script>
+</body>
+</html>
