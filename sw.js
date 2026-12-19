@@ -1,5 +1,5 @@
 // Road Company : fonctionnement hors connexion
-const CACHE = 'road-company-v1-1';
+const CACHE = 'road-company-v1-3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Polices Google : cache d'abord
-  if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+  if (/(fonts\.(googleapis|gstatic)\.com|unpkg\.com)$/.test(url.hostname)) {
     e.respondWith(
       caches.match(req).then(r => r || fetch(req).then(res => {
         const copy = res.clone();
