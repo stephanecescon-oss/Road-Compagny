@@ -35,7 +35,7 @@ header .clock{margin-left:auto;font-family:'Space Grotesk';font-size:20px;font-w
 .badge{font-size:12px;color:var(--bg);background:var(--sky);border-radius:6px;padding:1px 7px;font-weight:700}
 main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;min-height:0}
 .view{padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#0B121A;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0B121A;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{background:none;border:0;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);min-height:58px}
 nav button[aria-current=page]{color:var(--sky)}
 nav svg{width:24px;height:24px}
@@ -227,13 +227,32 @@ details label.f.c input,details label.f.c select,.card.veh label.f.c input,.card
 .rlab{border:0;border-radius:12px;padding:6px 12px;background:#fff;color:#14202B;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;line-height:1.15;cursor:pointer}
 .rlab b{font-family:'Space Grotesk';font-size:18px}.rlab small{font-size:12px;color:#4A5763;font-weight:600}
 .rlab.on{background:#1D5FA8;color:#fff}.rlab.on small{color:#DCEBF7}
+/* V1.7 */
+.tp label.f.c{position:relative}
+.tp .sugg button{background:#fff;border:1px solid #C9D6E2;font-size:14.5px}
+.tp .sugg small,.where .sugg small{display:block;font-weight:500;color:#4A5763;font-size:13px}
+.say{display:flex;gap:8px;grid-column:1/-1}
+.say textarea{flex:1;font:inherit;font-size:16px;border:2px solid #1F6B3A;border-radius:14px;padding:10px 12px;min-height:76px;background:#fff;color:#14202B;resize:vertical}
+.ok2{background:#12352A;border:1px solid #2F7D55;color:#D5F5E3;border-radius:12px;padding:10px 12px;font-size:14px}
+.bad2{background:#4A1417;border:1px solid #D93A31;color:#FFE3E4;border-radius:12px;padding:10px 12px;font-size:14px}
+.stopc{background:var(--panel2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.stopc b{font-size:16px}.stopc small{color:var(--mute);font-size:13px}
+.acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts3 button{border:0;border-radius:14px;min-height:54px;font-weight:700;font-size:15px;background:var(--panel2);color:var(--ink);padding:4px}
+.acts3 button[aria-pressed=true]{background:var(--c);color:#0E1620}
+.saved{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel2);border-radius:14px;padding:12px 14px}
+.saved>span{flex:1 1 190px}.saved small{display:block;color:var(--mute);font-size:13px}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14.5px}
+.sum .pz.okz{color:#1F6B3A}.sum .pz.badz{color:#C4261D}
+@media(max-width:700px) and (orientation:portrait){.side{bottom:168px}}
+nav button{font-size:11.5px;padding-left:0;padding-right:0}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
 <img src="icon-192.png" width="30" height="30" alt="" style="border-radius:8px">
-<h1>Road Company</h1><span class="badge">V1.6</span>
+<h1>Road Company</h1><span class="badge">V1.7</span>
 <span class="clock num" id="clock">--:--</span>
 </header>
 <main id="main"><div id="viewC"></div>
@@ -242,7 +261,7 @@ details label.f.c input,details label.f.c select,.card.veh label.f.c input,.card
  <div class="mapmsg" id="mapMsg" hidden></div>
  <div class="hud">
   <div class="where" id="where">
-   <form class="wrow" id="destF"><input id="destI" placeholder="Où on va ?" enterkeyhint="search" autocomplete="off" aria-label="Destination"><button type="button" class="mic2" id="micB" aria-label="Dire la destination"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
+   <form class="wrow" id="destF"><input id="destI" placeholder="Ville, adresse ou société" enterkeyhint="search" autocomplete="off" aria-label="Destination"><button type="button" class="mic2" id="micB" aria-label="Dire la destination"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
    <div class="from" id="fromT">Départ : recherche de ta position…</div>
    <ul class="sugg" id="sugg" hidden></ul>
   </div>
@@ -271,6 +290,7 @@ details label.f.c input,details label.f.c select,.card.veh label.f.c input,.card
 </main>
 <nav aria-label="Écrans">
 <button data-v="journee" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Journée</button>
+<button data-v="trajets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 15h5"/></svg>Trajets</button>
 <button data-v="conduite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 21M15 3l5 18M12 5v2M12 11v2M12 17v2"/></svg>Conduite</button>
 <button data-v="copilote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Copilote</button>
 <button data-v="camion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Camion</button>
@@ -292,6 +312,14 @@ const DEF={
 let S;
 try{S=JSON.parse(localStorage.getItem('rc-v1'))}catch(e){}
 if(!S||!S.truck)S=JSON.parse(JSON.stringify(DEF));
+S.hours={...DEF.hours,work:'00:00',owork:'00:00',brk:'00:00',...S.hours};
+S.trips=S.trips||[];
+if(/^Convoi exceptionnel$/.test(S.truck.type))S.truck.type='Convoi exceptionnel cat. 1';
+if(S.truck.type==='Semi-remorque')S.truck.type='Tracteur + semi-remorque';
+const TYPES=['Tracteur + semi-remorque','Porteur','Porte-engin','Convoi exceptionnel cat. 1','Convoi exceptionnel cat. 2','Convoi exceptionnel cat. 3','Grue mobile','Camping-car','Bus'];
+const isSemi=t=>!['Porteur','Camping-car','Grue mobile','Bus'].includes(t);
+const isExc=t=>/^Convoi|^Grue/.test(t);
+const fromMin=m=>{m=Math.max(0,Math.round(m));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const save=()=>{try{localStorage.setItem('rc-v1',JSON.stringify(S))}catch(e){}};
 
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
@@ -305,63 +333,141 @@ const dayName=(d,ref)=>{const a=new Date(ref);a.setHours(0,0,0,0);const b=new Da
 function startDate(){
  const now=new Date();
  if(!S.mission.start)return now;
- const d=new Date();const m=toMin(S.mission.start);d.setHours(Math.floor(m/60),m%60,0,0);
+ const d=S.mission.date?new Date(S.mission.date+'T00:00'):new Date();const m=toMin(S.mission.start);d.setHours(Math.floor(m/60),m%60,0,0);
  return d;
 }
+const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayFr=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return isoDay(x)};
 
-/* Planificateur : règles UE 561/2006 simplifiées */
-function plan(){
- const T=toMin(S.mission.dur), km=parseFloat(S.mission.km)||0, kpm=T?km/T:0;
- let t=startDate(), rem=T, cont=toMin(S.hours.cont), day=toMin(S.hours.day), ext=parseInt(S.hours.ext)||0;
- const week=toMin(S.hours.week);
- const ev=[], seg=[], warns=[]; let done=0, cap=null, extToday=false, guard=0;
+/* Compteurs de départ : ceux du moment, ou remis à zéro si le trajet part un autre jour */
+function nowInput(){
+ const h=S.hours,pr=new Date(),pm=toMin(h.prise??'06:00');pr.setHours(Math.floor(pm/60),pm%60,0,0);
+ return {cont:toMin(h.cont),day:toMin(h.day),ws:Math.max(0,toMin(h.cont)-(h.wsOff||0))+toMin(h.work),ow:toMin(h.owork),brk:toMin(h.brk),week:toMin(h.week),ext:parseInt(h.ext)||0,prise:pr};
+}
+function inputFor(start){
+ const o=nowInput();
+ if(isoDay(start)<=isoDay(new Date()))return o;
+ const same=monday(start)===monday(new Date());
+ return {cont:0,day:0,ws:0,ow:0,brk:0,week:same?o.week:0,ext:same?o.ext:0,prise:new Date(start)};
+}
+
+/* Planificateur : règles UE 561/2006 simplifiées + coupures du Code des transports (6 h et 9 h de travail) */
+function sim(o){
+ o={...o};for(const k of ['T','cont','day','ws','ow','brk','week','W'])o[k]=Math.round(o[k]||0);
+ const T=o.T, km=o.km||0, kpm=T?km/T:0, W=o.W||0;
+ let t=new Date(o.start), rem=T, cont=o.cont, day=o.day, ws=o.ws, ext=o.ext, dw=o.day+o.ow, brk=o.brk;
+ const ev=[], seg=[], warns=[]; let done=0, cap=null, extToday=false, used10=false, guard=0;
+ const add=m=>{t=new Date(t.getTime()+m*6e4)};
  const capFor=()=>{ if(ext<2 && rem>540-day && rem<=600-day){extToday=true;return 600} extToday=false;return 540 };
- ev.push({k:'dep',t:new Date(t),km:0});
- const W=toMin(S.mission.travail??'00:00');
- const pr=new Date();const pm=toMin(S.hours.prise??'06:00');pr.setHours(Math.floor(pm/60),pm%60,0,0);
- if(pr>t)pr.setTime(t.getTime());
+ const pr=new Date(o.prise);if(pr>t)pr.setTime(t.getTime());
  let dayStart=new Date(pr);
- if(cont>270)warns.push('Tu as déjà dépassé 4 h 30 de conduite continue : pause de 45 min obligatoire avant de repartir.');
- while(rem>0 && guard++<60){
+ const dayEnd=()=>{if(dw>540&&brk<45)warns.push('Plus de 9 h de travail dans la journée : il faut 45 min de coupure au total, par tranches de 15 min minimum. Il manque '+dur(45-brk)+'.')};
+ ev.push({k:'dep',t:new Date(t),km:0});
+ if(cont>270)warns.push('Tu as déjà dépassé 4 h 30 de conduite continue : coupure de 45 min obligatoire avant de repartir.');
+ while(rem>0 && guard++<80){
   if(cap===null)cap=capFor();
   let ampLeft=(dayStart.getTime()+900*6e4-t)/6e4;
-  let chunk=Math.max(0,Math.floor(Math.min(270-cont,cap-day,rem,ampLeft)));
+  const chunk=Math.max(0,Math.floor(Math.min(270-cont,cap-day,rem,ampLeft,360-ws)));
   if(chunk>0){
-   seg.push({k:'drive',m:chunk});t=new Date(t.getTime()+chunk*6e4);cont+=chunk;day+=chunk;rem-=chunk;done+=chunk;
+   seg.push({k:'drive',m:chunk});add(chunk);cont+=chunk;day+=chunk;ws+=chunk;dw+=chunk;rem-=chunk;done+=chunk;
    if(rem<=0)break;
   }
   ampLeft=(dayStart.getTime()+900*6e4-t)/6e4;
   if(day>=cap||ampLeft<=45){
-   if(extToday&&day>540)ext++;
-   ev.push({k:'nuit',t:new Date(t),km:Math.round(done*kpm),day:cap,why:day>=cap?'cond':'amp'});
-   seg.push({k:'nuit',m:660});t=new Date(t.getTime()+660*6e4);
+   const amp=(t-dayStart)/6e4, rest=amp<=780?660:540;
+   if(extToday&&day>540){ext++;used10=true}
+   dayEnd();
+   ev.push({k:'nuit',t:new Date(t),km:Math.round(done*kpm),day:cap,rest,why:day>=cap?'cond':'amp'});
+   seg.push({k:'nuit',m:rest});add(rest);
    ev.push({k:'rep',t:new Date(t),km:Math.round(done*kpm)});
-   day=0;cont=0;cap=null;dayStart=new Date(t);
+   day=0;cont=0;ws=0;dw=0;brk=0;cap=null;dayStart=new Date(t);
   }else{
-   ev.push({k:'pause',t:new Date(t),km:Math.round(done*kpm)});
-   seg.push({k:'pause',m:45});t=new Date(t.getTime()+45*6e4);cont=0;
+   const six=cont<270, m=six&&rem<=270-cont?30:45;
+   ev.push({k:'pause',m,why:six?'6h':'cond',t:new Date(t),km:Math.round(done*kpm)});
+   seg.push({k:'pause',m});add(m);brk+=m;ws=0;if(m===45)cont=0;
   }
  }
+ if(extToday&&day>540)used10=true;
  const arr=new Date(t);ev.push({k:'arr',t:arr,km:Math.round(km)});
- if(W>0){ev.push({k:'trav',t:new Date(t),w:W});seg.push({k:'trav',m:W});t=new Date(t.getTime()+W*6e4)}
+ let w=W;
+ while(w>0&&guard++<90){
+  const c=Math.min(w,360-ws);
+  if(c>0){ev.push({k:'trav',t:new Date(t),w:c});seg.push({k:'trav',m:c});add(c);ws+=c;dw+=c;w-=c}
+  if(w>0){ev.push({k:'pause',m:30,why:'6h',t:new Date(t)});seg.push({k:'pause',m:30});add(30);brk+=30;ws=0}
+ }
+ dayEnd();
  let ds=pr, ampl=0, amp1=null;
  for(const e of ev){ if(e.k==='nuit'){const a=(e.t-ds)/6e4;if(amp1===null)amp1=a;ampl=Math.max(ampl,a);e.amp=a} if(e.k==='rep')ds=e.t }
  const lastA=(t-ds)/6e4; if(amp1===null)amp1=lastA; ampl=Math.max(ampl,lastA);
  ev.push({k:'fin',t:new Date(t),amp:lastA});
  if(ampl>900)warns.push('Amplitude dépassée : '+dur(ampl)+' de temps de service pour 15 h maximum, à cause du travail chez le client. Prévois de le faire après ton repos.');
- if(week+T>3360)warns.push('Attention : ce trajet te ferait dépasser 56 h de conduite sur la semaine.');
- const firstStop=ev.find(e=>e.k==='pause'||e.k==='nuit');
- const c0=toMin(S.hours.cont), d0=toMin(S.hours.day);
- return {ev,seg,warns,arr,T,km,amp1,maxEnd:new Date(pr.getTime()+900*6e4),
-  beforePause:Math.max(0,270-c0), leftToday:Math.max(0,firstCap(ev,d0,T)-d0), firstStop};
+ else if(ampl>780)warns.push('Plus de 13 h de service : le repos qui suit sera réduit à 9 h (3 fois maximum entre deux repos de semaine).');
+ if(o.week+T>3360)warns.push('Attention : ce trajet te ferait dépasser 56 h de conduite sur la semaine.');
+ return {ev,seg,warns,arr,T,km,amp1,used10,maxEnd:new Date(pr.getTime()+900*6e4),
+  beforePause:Math.max(0,270-o.cont), beforeSix:Math.max(0,360-o.ws), leftToday:Math.max(0,firstCap(ev,o.day,T,o.ext)-o.day), firstStop:ev.find(e=>e.k==='nuit'||e.k==='pause')};
 }
-function firstCap(ev,d0,T){const n=ev.find(e=>e.k==='nuit');if(n)return n.day;return ((parseInt(S.hours.ext)||0)<2&&d0+T>540&&d0+T<=600)?600:540}
+function plan(){
+ const start=startDate();
+ return sim({...inputFor(start),start,T:toMin(S.mission.dur),km:parseFloat(S.mission.km)||0,W:toMin(S.mission.travail??'00:00')});
+}
+function firstCap(ev,d0,T,ext){const n=ev.find(e=>e.k==='nuit');if(n)return n.day;return (ext<2&&d0+T>540&&d0+T<=600)?600:540}
 
+/* ---- Activité : conduite, travail, coupure ---- */
+const ACT={cond:'Conduite',trav:'Travail',coup:'Coupure'};
+function actMin(){return S.act?Math.max(0,(Date.now()-S.act.t)/6e4):0}
+function closeAct(){
+ const a=S.act;if(!a)return;const m=Math.round(actMin()),h=S.hours,plus=(k,n)=>{h[k]=fromMin(toMin(h[k])+n)};
+ S.act=null;if(m<1)return;
+ if(a.k==='trav'){plus('work',m);plus('owork',m)}
+ if(a.k==='coup'&&m>=15){
+  plus('brk',m);
+  if(m>=45||m>=30&&h.p15){h.cont='00:00';h.p15=false}else h.p15=true;
+  if(m>=30){h.work='00:00';h.wsOff=toMin(h.cont)}
+ }
+}
+function setAct(k,quiet){
+ closeAct();S.act=k==='cond'?null:{k,t:Date.now(),said:0};save();
+ if(!quiet&&view!=='conduite'&&view!=='copilote')render();
+ const o=nowInput();
+ if(k==='trav')return 'C\'est noté, travail en cours. Il te reste '+dur(360-o.ws)+' avant la coupure de la règle des 6 heures.';
+ if(k==='coup')return o.cont>0?(S.hours.p15?'Bonne coupure. Trente minutes suffisent, tu as déjà fait la première partie.':'Bonne coupure. Quarante-cinq minutes pour remettre ta conduite à zéro, trente minutes minimum pour la règle des 6 heures.'):'Bonne coupure. Trente minutes minimum pour la règle des 6 heures.';
+ return 'C\'est reparti. Il te reste '+dur(270-o.cont)+' de conduite avant la coupure de 45 minutes.';
+}
+function newDay(){
+ const h=S.hours,now=new Date();S.act=null;
+ if(toMin(h.day)>540)h.ext=String(Math.min(2,(parseInt(h.ext)||0)+1));
+ if(h.weekKey&&h.weekKey!==monday(now)){h.week='00:00';h.ext='0'}
+ h.weekKey=monday(now);h.day=h.cont=h.work=h.owork=h.brk='00:00';h.p15=false;h.wsOff=0;
+ h.prise=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');S.exemple=false;save();
+ if(view==='journee')render();
+ return 'Bonne journée ! Prise de service à '+clk(now)+', compteurs du jour remis à zéro. Fin de service au plus tard à '+clk(new Date(now.getTime()+900*6e4))+'.';
+}
+function parseAct(t){
+ if(/prise? (de |mon )?service|prends mon service|nouvelle journée/.test(t)&&!/quand|combien|heure/.test(t))return 'day';
+ if(/(fin de (la |ma )?(coupure|pause)|je (repars|reprends|redémarre)|(coupure|pause|déchargement|chargement) (terminée?|finie?))/.test(t))return 'cond';
+ if(/(je (suis|commence|démarre|prends|fais|me mets)|début)( en| la| ma| une| de)* ?(coupure|pause)/.test(t))return 'coup';
+ if(/(je (suis|commence|démarre|fais|passe)|début)( au| en| à| le| la| un| du| de| chez| mon)* ?(déchargement|chargement|travail|client|décharger|charger)/.test(t))return 'trav';
+ return null;
+}
+function actTick(){
+ const a=S.act;if(!a)return;const m=actMin();
+ if(a.k==='coup'){for(const n of [15,30,45])if(m>=n&&a.said<n){a.said=n;save();if(m<n+3){const x=n===45||n===30&&S.hours.p15;speak(n+' minutes de coupure.'+(x?' Tu peux repartir.':''))}}}
+ if(a.k==='trav'){const r=360-nowInput().ws-m;if(r<=15&&!a.said){a.said=1;save();speak(r>0?'Bientôt six heures de travail cumulé. Prévois une coupure de trente minutes.':'Tu as six heures de travail cumulé. Coupure de trente minutes minimum.')}}
+ if(view==='journee'&&!document.activeElement?.closest('input,select'))render();
+}
+function actCard(){
+ const k=S.act?S.act.k:'cond',C={cond:'#7CC8F2',trav:'#C59BFF',coup:'#F2A65A'};
+ return `<section class="card" aria-label="Mon activité"><span class="lbl">En ce moment${S.act?' · '+ACT[k].toLowerCase()+' depuis '+dur(actMin()):''}</span>
+ <div class="acts3">${Object.entries(ACT).map(([x,l])=>`<button data-act="${x}" aria-pressed="${x===k}" style="--c:${C[x]}">${l}</button>`).join('')}</div>
+ <button class="btn ghost" id="newDay">Je prends mon service maintenant</button>
+ <p class="note" style="margin:0">Le temps de conduite se compte tout seul quand tu touches « Rouler ». Les rappels parlés marchent quand l'appli est ouverte à l'écran.</p></section>`;
+}
 const COL={drive:'var(--sky)',pause:'var(--orange)',nuit:'#3B4F66',trav:'#C59BFF'};
 const EVTXT={
  dep:e=>['Départ',esc(S.mission.dep||'Position actuelle')],
- pause:e=>['Pause 45 min','vers le km '+e.km+' · aire avec parking poids lourd'],
- nuit:e=>['Étape du soir · repos 11 h','vers le km '+e.km+' · parking PL, douche, repas chaud'+(e.why==='amp'?' · limite des 15 h de service':e.day===600?' · journée prolongée à 10 h':'')],
+ pause:e=>['Coupure '+e.m+' min',(e.km!=null?'vers le km '+e.km+' · ':'chez le client · ')+(e.why==='6h'?'règle des 6 h de travail'+(e.m===45?' (45 min : remet aussi la conduite à zéro)':''):'après 4 h 30 de conduite')],
+ nuit:e=>['Étape du soir · repos '+e.rest/60+' h'+(e.rest<660?' (réduit)':''),'vers le km '+e.km+' · parking PL, douche, repas chaud'+(e.why==='amp'?' · limite des 15 h de service':e.day===600?' · journée prolongée à 10 h':'')],
  rep:e=>['Reprise','après repos journalier'],
  arr:e=>['Arrivée',esc((S.mission.client?S.mission.client+' · ':'')+(S.mission.dest||'Destination'))],
  trav:e=>['Travail chez le client · '+dur(e.w),'chargement, déchargement : compte dans le temps de service'],
@@ -381,17 +487,19 @@ function vJournee(){
  const stop=P.firstStop;
  const hasNight=P.ev.some(e=>e.k==='nuit');
  return `<div class="view">
- ${installTip()}
+ ${installTip()}${tomorrow()}
+ ${actCard()}
  <button class="btn green" id="goRoute">Où on va ? Calculer mon itinéraire</button>
  ${S.exemple?'<p class="note">Exemple de mission : remplace-la par la tienne dans « Ma mission » ci-dessous.</p>':''}
  <section class="card" aria-label="Heure d'arrivée">
-  <span class="lbl">Arrivée prévue${S.mission.dest?' à '+esc(S.mission.dest):''}</span>
+  <span class="lbl">${S.mission.date?'Départ '+dayFr(startDate())+' à '+clk(startDate())+' · arrivée':'Arrivée'} prévue${S.mission.dest?' à '+esc(S.mission.dest):''}</span>
   <div class="row"><span class="big">${dayName(P.arr,now)}${clk(P.arr)}</span><span class="lbl">${P.km?P.km+' km · ':''}${dur(P.T)} de conduite</span></div>
   <div class="bar" role="img" aria-label="Déroulé de la journée">${P.seg.map(s=>`<i style="width:${(s.m/total*100).toFixed(2)}%;background:${COL[s.k]}"></i>`).join('')}</div>
   <div class="legend"><span style="--c:var(--sky)">Conduite</span><span style="--c:var(--orange)">Pause</span>${P.ev.some(e=>e.k==='trav')?'<span style="--c:#C59BFF">Travail</span>':''}${hasNight?'<span style="--c:#3B4F66">Repos de nuit</span>':''}</div>
  </section>
  <div class="grid3">
-  <div class="stat"><b>${dur(P.beforePause)}</b><span>avant la pause de 45 min</span></div>
+  <div class="stat"><b>${dur(P.beforePause)}</b><span>de conduite avant la coupure de 45 min</span></div>
+  <div class="stat"><b>${dur(P.beforeSix)}</b><span>de travail avant la règle des 6 h (30 min)</span></div>
   <div class="stat"><b>${dur(P.leftToday)}</b><span>de conduite restante aujourd'hui</span></div>
   <div class="stat"><b>${stop?clk(stop.t):'—'}</b><span>${stop?(stop.k==='nuit'?'arrêt pour la nuit':'prochaine pause')+' · km '+stop.km:'aucun arrêt obligatoire'}</span></div>
   <div class="stat amp${P.amp1>900?' bad':''}"><b>${dur(P.amp1)} / 15 h</b><span>temps de service · fin au plus tard ${clk(P.maxEnd)}</span></div>
@@ -420,18 +528,20 @@ function vJournee(){
   <label class="f c full" style="--t:#EAE3FA;--k:#5B3FA8">Prise de service ce matin<input id="h-prise" type="time" value="${esc(S.hours.prise??'06:00')}"></label>
   <label class="f c" style="--t:#D6EEFB;--k:#1D7FB8">Conduite depuis la dernière pause<input id="h-cont" type="time" value="${esc(S.hours.cont)}"></label>
   <label class="f c" style="--t:#DCE6F7;--k:#1D5FA8">Conduite aujourd'hui<input id="h-day" type="time" value="${esc(S.hours.day)}"></label>
+  <label class="f c" style="--t:#EAE3FA;--k:#5B3FA8">Autre travail depuis la dernière coupure<input id="h-work" type="time" value="${esc(S.hours.work)}"></label>
+  <label class="f c" style="--t:#EAE3FA;--k:#5B3FA8">Autre travail aujourd'hui<input id="h-owork" type="time" value="${esc(S.hours.owork)}"></label>
+  <label class="f c full" style="--t:#FBE3C7;--k:#C2701D">Coupures déjà prises aujourd'hui<input id="h-brk" type="time" value="${esc(S.hours.brk)}"></label>
   <label class="f c" style="--t:#D3F2DE;--k:#1F6B3A">Conduite cette semaine (h)<input id="h-week" inputmode="numeric" value="${Math.round(toMin(S.hours.week)/60)}"></label>
   <label class="f c" style="--t:#FBF1C2;--k:#9A7A05">Journées à 10 h déjà prises<select id="h-ext">${[0,1,2].map(n=>`<option ${+S.hours.ext===n?'selected':''}>${n}</option>`).join('')}</select></label>
-  <p class="note full">Règles appliquées : 4 h 30 de conduite puis 45 min de pause, 9 h par jour (10 h deux fois par semaine si ça permet d'arriver), repos de nuit de 11 h, 56 h par semaine, et 15 h maximum de temps de service (amplitude) entre la prise et la fin de service, pauses et travail compris. Ton chronotachygraphe reste la référence.</p>
+  <p class="note full">Règles appliquées : 4 h 30 de conduite puis 45 min de pause, 9 h par jour (10 h deux fois par semaine si ça permet d'arriver), repos de nuit de 11 h (9 h réduit, 3 fois maximum entre deux repos de semaine, si ton service dépasse 13 h), coupure de 30 min avant 6 h de travail cumulé et 45 min au total au-delà de 9 h, 56 h par semaine, et 15 h maximum de temps de service (amplitude) entre la prise et la fin de service, pauses et travail compris. Ton chronotachygraphe reste la référence.</p>
  </div></details>
- <p class="note" style="text-align:center">Road Company V1.6 · cartes et itinéraires IGN</p>
+ <p class="note" style="text-align:center">Road Company V1.7 · cartes IGN · itinéraires HERE poids lourd ou IGN</p>
  </div>`;
 }
 
 function vCamion(){
  const t=S.truck, fr=v=>String(v).replace('.',',');
- if(t.type==='Semi-remorque')t.type='Tracteur + semi-remorque';
- const semi=!['Porteur','Camping-car'].includes(t.type);
+ const semi=isSemi(t.type);
  const tiles=[['Hauteur',fr(t.h)+' m','#F2A65A'],['Largeur',fr(t.l)+' m','#7CC8F2'],['Longueur',fr(t.L)+' m','#5FD08A'],['Poids total',fr(t.p)+' t','#F5D547']];
  return `<div class="view">
  <section class="truck" aria-label="Mon véhicule">
@@ -456,10 +566,10 @@ function vCamion(){
    <text x="194" y="172" fill="#5FD08A" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#2B5F86" stroke-width="6">${esc(fr(t.L))} m</text>
   </svg>
   <div class="tiles">${tiles.map(([a,b,c])=>`<div class="tile" style="background:${c}"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
-  <p class="tk-note">Ces gabarits serviront aux alertes ponts, tunnels et routes interdites dès que le calcul d'itinéraire sera branché.</p>
+  <p class="tk-note">${S.hereKey?'Ces dimensions sont envoyées à HERE à chaque calcul d\'itinéraire. Corrige-les si ton chargement change la hauteur.':'Pour que l\'itinéraire tienne compte de ces dimensions, ajoute ta clé HERE en bas de cette page.'}</p>${isExc(t.type)?'<div class="warn">Convoi exceptionnel ou grue : ton arrêté, ton itinéraire autorisé, tes horaires et tes vitesses priment toujours sur l\'appli.</div>':''}
  </section>
  <section class="card light veh"><h2 class="veh-h">Modifier mon véhicule</h2><div class="fields">
-  <label class="f c full" style="--t:#DCE6F7;--k:#1D5FA8">Type de véhicule<select id="t-type">${['Tracteur + semi-remorque','Porteur','Porte-engin','Convoi exceptionnel','Camping-car'].map(o=>`<option ${t.type===o?'selected':''}>${o}</option>`).join('')}</select></label>
+  <label class="f c full" style="--t:#DCE6F7;--k:#1D5FA8">Type de véhicule<select id="t-type">${TYPES.map(o=>`<option ${t.type===o?'selected':''}>${o}</option>`).join('')}</select></label>
   <label class="f c" style="--t:#D3F2DE;--k:#1F6B3A">Immatriculation ${semi?'tracteur':'du véhicule'}<input id="t-immat" value="${esc(t.immat)}" placeholder="AB-123-CD" autocapitalize="characters"></label>
   ${semi?`<label class="f c" style="--t:#FBE3C7;--k:#C2701D">Immatriculation semi-remorque<input id="t-immatR" value="${esc(t.immatR||'')}" placeholder="EF-456-GH" autocapitalize="characters"></label>`:''}
   <label class="f c" style="--t:#FBE3C7;--k:#C2701D">Hauteur (m)<input id="t-h" inputmode="decimal" value="${esc(t.h)}"></label>
@@ -468,6 +578,13 @@ function vCamion(){
   <label class="f c" style="--t:#FBF1C2;--k:#9A7A05">Poids total (t)<input id="t-p" inputmode="decimal" value="${esc(t.p)}"></label>
   <label class="f c full" style="--t:#D3F2DE;--k:#1F6B3A">Énergie<select id="t-energie">${['Gazole','Électrique','GNV','HVO'].map(o=>`<option ${t.energie===o?'selected':''}>${o}</option>`).join('')}</select></label>
  </div></section>
+ <section class="card" aria-label="Itinéraire poids lourd">
+  <h2 style="margin:0;font-size:19px">Itinéraire poids lourd (HERE)</h2>
+  <div class="${S.hereKey?'ok2':'warn'}" id="hereSt">${S.hereKey?'Clé enregistrée. Touche « Tester » pour vérifier qu\'elle fonctionne.':'Sans clé, l\'itinéraire est celui d\'une voiture : hauteurs de pont, largeurs et tonnages ne sont PAS vérifiés.'}</div>
+  <label class="f">Clé HERE (API Key)<input id="hereK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.hereKey||'')}" placeholder="Colle ta clé ici"></label>
+  <div class="btns"><button class="btn" id="hereSave">Enregistrer</button><button class="btn ghost" id="hereTest">Tester</button></div>
+  <p class="note">Pour l'obtenir : crée un compte sur platform.here.com, puis Access Manager → Apps → Register new app → API Keys → Create API key. La clé reste sur ce téléphone, elle n'est pas dans le code de l'appli. Ne la publie pas.</p>
+ </section>
  </div>`;
 }
 
@@ -603,7 +720,7 @@ function drawRoute(){
  }
 }
 function pickAlt(){
- if(!ALT)return;const a=R;R=ALT;ALT=a;R.dest=ALT.dest;
+ if(!ALT)return;const a=R;R=ALT;ALT=a;R.dest=a.dest;R.planned=a.planned;enrichExits(R);if(!R.tolls)fetchTolls(R);
  drawRoute();setMission();hudIdle();
  speak('Itinéraire changé : '+Math.round(R.apiKm)+' kilomètres, environ '+dur(R.truckMin).replace(' h ',' heures ')+'.');
 }
@@ -641,25 +758,22 @@ async function locate(){
  }
 }
 let sugT=0, sugList=[];
+function sugHtml(L,k){return L.length?L.map((s,i)=>`<li><button type="button" data-${k}="${i}">${esc(s.label)}${s.sub?`<small>${esc(s.sub)}</small>`:''}</button></li>`).join(''):'<li class="none">Aucun lieu trouvé, essaie avec la ville.</li>'}
+let sugN=0;
 function suggest(text,auto){
  clearTimeout(sugT);
- const ul=$('#sugg');
+ const ul=$('#sugg'), n=++sugN;
  if(!text||text.trim().length<3){ul.hidden=true;return}
  sugT=setTimeout(async()=>{
   try{
-   const near=here?`&lonlat=${here.lon},${here.lat}`:'';
-   const r=await fetch(`${IGN}/geocodage/completion?text=${encodeURIComponent(text.trim())}&type=PositionOfInterest,StreetAddress&maximumResponses=6${near}`);
-   const j=await r.json();
-   sugList=(j.results||[]).filter(x=>x.x&&x.y).map(x=>({label:x.fulltext,x:x.x,y:x.y,city:x.city||(x.names&&x.names[0])||x.fulltext}));
-   if(!sugList.length){ul.innerHTML='<li class="none">Aucun lieu trouvé, essaie avec la ville.</li>';ul.hidden=false;return}
-   ul.innerHTML=sugList.map((s,i)=>`<li><button data-sug="${i}">${esc(s.label)}</button></li>`).join('');
-   ul.hidden=false;
-   if(auto)chooseDest(sugList[0]);
-  }catch(e){ul.innerHTML='<li class="none">Recherche impossible sans réseau.</li>';ul.hidden=false}
- },auto?0:300);
+   const L=await geoSearch(text,here);if(n!==sugN)return;
+   sugList=L;ul.innerHTML=sugHtml(L,'sug');ul.hidden=false;
+   if(auto&&L.length){if(sure(text,L))chooseDest(L[0]);else speak('Choisis le bon lieu dans la liste.')}
+  }catch(e){if(n===sugN){ul.innerHTML='<li class="none">Recherche impossible sans réseau.</li>';ul.hidden=false}}
+ },auto?0:400);
 }
 function chooseDest(s){
- $('#sugg').hidden=true;$('#destI').value=s.label;$('#destI').blur();
+ sugN++;$('#sugg').hidden=true;$('#destI').value=s.label;$('#destI').blur();
  S.dest=s;save();
  computeRoute(s);
 }
@@ -667,7 +781,177 @@ function routeNames(steps){
  const set=[];for(const s of steps){const m=/^(A|N|E)\s?(\d+)/i.exec(s.name||'');if(m){const k=m[1].toUpperCase()+m[2];if(!set.includes(k))set.push(k)}}
  return set.slice(0,4).join(', ');
 }
-async function fetchRoute(from,to,opt){
+/* Itinéraire poids lourd HERE (gabarit pris en compte) */
+function decodeFlex(s){
+ const T='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';let i=0;
+ const un=()=>{let r=0,m=1;for(;;){const v=T.indexOf(s[i++]);if(v<0)throw new Error('tracé illisible');r+=(v&31)*m;if(v<32)return r;m*=32}};
+ const sg=()=>{const v=un();return v%2?-(v+1)/2:v/2};
+ un();const h=un(),pr=10**(h&15),third=(h>>4)&7;const out=[];let la=0,lo=0;
+ while(i<s.length){la+=sg();lo+=sg();if(third)sg();out.push([lo/pr,la/pr])}
+ return out;
+}
+const num=v=>parseFloat(String(v).replace(',','.'))||0;
+function hereParams(from,to,when,n){
+ const t=S.truck,p=new URLSearchParams(),kg=Math.round(num(t.p)*1000);
+ const light=kg>0&&kg<=3500;
+ p.set('transportMode',light?'car':t.type==='Bus'?'privateBus':'truck');
+ p.set('origin',from[1]+','+from[0]);p.set('destination',to[1]+','+to[0]);
+ p.set('return','polyline,summary,turnByTurnActions');p.set('lang','fr-FR');
+ if(n)p.set('alternatives',String(n));
+ if(when)p.set('departureTime',when.toISOString().slice(0,19)+'Z');
+ const cm=k=>Math.round(num(t[k])*100);
+ if(cm('h'))p.set('vehicle[height]',cm('h'));if(cm('l'))p.set('vehicle[width]',cm('l'));if(cm('L'))p.set('vehicle[length]',cm('L'));
+ if(kg){p.set('vehicle[grossWeight]',kg);p.set('vehicle[currentWeight]',kg)}
+ if(!light&&isSemi(t.type))p.set('vehicle[trailerCount]','1');
+ p.set('apiKey',S.hereKey);return p;
+}
+const v0=a=>{const L=Array.isArray(a)?a:[];const f=L.find(x=>/^fr/.test(x.language||''))||L[0];return f?f.value||'':''};
+function hereStep(x){
+ const d=x.direction||'',sv=x.severity||'';let type='continue',mod='straight';
+ const dir=d==='left'||d==='right'?(sv==='light'?'slight ':sv==='heavy'?'sharp ':'')+d:'straight';
+ switch(x.action){
+  case 'depart':type='depart';break;case 'arrive':type='arrive';break;
+  case 'turn':type='turn';mod=dir;break;
+  case 'keep':type='fork';mod=d==='left'||d==='right'?'slight '+d:'straight';break;
+  case 'ramp':case 'enterHighway':type='on ramp';mod=dir;break;
+  case 'exit':case 'leaveHighway':type='off ramp';mod=d==='left'?'slight left':'slight right';break;
+  case 'roundaboutEnter':type='rb-in';break;
+  case 'roundaboutExit':case 'roundaboutPass':type='roundabout';mod=dir;break;
+  case 'uTurn':type='turn';mod='uturn';break;
+ }
+ return {type,mod};
+}
+function violText(d){
+ const m=c=>(c/100).toFixed(2).replace('.',',')+' m',t=k=>(k/1000).toFixed(1).replace('.',',').replace(',0','')+' t',o=[];
+ if(d.maxHeight)o.push('hauteur limitée à '+m(d.maxHeight));if(d.maxWidth)o.push('largeur limitée à '+m(d.maxWidth));if(d.maxLength)o.push('longueur limitée à '+m(d.maxLength));
+ const w=d.maxGrossWeight||d.maxCurrentWeight||(d.maxWeight&&d.maxWeight.value);if(w)o.push('poids limité à '+t(w));
+ const ax=d.maxWeightPerAxle||d.maxAxleLoad;if(ax&&typeof ax==='number')o.push('poids par essieu limité à '+t(ax));
+ return o.join(', ');
+}
+function hereRoute(rt){
+ const coords=[],acts=[],viol=new Set();let len=0,sec=0;
+ for(const s of rt.sections||[]){
+  const c=decodeFlex(s.polyline||''),base=coords.length;coords.push(...c);
+  if(s.summary){len+=s.summary.length||0;sec+=s.summary.duration||0}
+  for(const x of s.turnByTurnActions||s.actions||[])acts.push({...x,i:base+(x.offset||0)});
+  for(const n of s.notices||[]){
+   if(/violated|WeightExceeds|noThrough/i.test(n.code||'')||n.severity==='critical'){const L=(n.details||[]).map(violText).filter(Boolean);if(L.length)L.forEach(z=>viol.add(z));else viol.add(n.code==='violatedVehicleRestriction'?'restriction pour ton véhicule':'passage à vérifier ('+(n.title||n.code)+')')}
+  }
+ }
+ if(coords.length<2)throw new Error('itinéraire vide');
+ const cum=[0];for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+hav(coords[i-1],coords[i]));
+ const tot=cum[cum.length-1]||1,apiKm=len/1000||tot,sc=apiKm/tot;for(let i=0;i<cum.length;i++)cum[i]*=sc;
+ const steps=[];let t=0;
+ acts.forEach((x,k)=>{
+  const nr=x.nextRoad||{},cr=x.currentRoad||{},sp=x.exitSign||{};
+  const a=cum[Math.min(x.i,cum.length-1)],e=k+1<acts.length?cum[Math.min(acts[k+1].i,cum.length-1)]:apiKm,tm=(x.duration||0)/60;
+  const name=v0(nr.number)||v0(nr.name)||'';
+  steps.push({...hereStep(x),exit:x.exit||0,name,cur:v0(cr.number)||v0(cr.name)||'',jdest:v0(nr.toward),ref:v0(sp.number),a,d:Math.max(0,e-a),t,tm});t+=tm;
+ });
+ // la somme des étapes doit retomber sur la durée annoncée
+ const truckMin=sec/60||t,k=t?truckMin/t:1;steps.forEach(s=>{s.tm*=k;s.t*=k});
+ const man=[];
+ steps.forEach((s,i)=>{
+  const nx=steps[i+1]||{};
+  if(s.type==='depart'||s.type==='continue')return;
+  if(s.type==='rb-in'){if(nx.type==='roundabout')man.push({...nx,a:s.a,next:nx.name});return}
+  if(s.type==='roundabout'&&i&&steps[i-1].type==='rb-in')return;
+  if(s.type==='fork'&&s.name&&s.name===s.cur)return;
+  man.push({...s,next:s.name});
+ });
+ return {eng:'here',coords,cum,apiKm,steps,man,truckMin,axes:routeNames(steps),viol:[...viol],dims:{h:S.truck.h,p:S.truck.p,l:S.truck.l,L:S.truck.L}};
+}
+async function fetchHere(from,to,when,n){
+ const call=async p=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),20000);try{return await fetch('https://router.hereapi.com/v8/routes?'+p,{signal:c.signal})}finally{clearTimeout(k)}};
+ const p=hereParams(from,to,when,n);let r=await call(p);
+ if(r.status===400){p.set('return','polyline,summary,turnbyturnactions');r=await call(p)}
+ if(!r.ok){const e=new Error('HERE '+r.status);e.here=r.status===401||r.status===403?'Clé HERE refusée':r.status===429?'Quota HERE dépassé':'HERE ne répond pas ('+r.status+')';throw e}
+ const j=await r.json();
+ if(!(j.routes||[]).length){const e=new Error('HERE vide');e.none=true;e.here='HERE ne trouve aucun itinéraire pour ce gabarit';throw e}
+ const L=j.routes.map(hereRoute);
+ // un itinéraire sans restriction passe devant un itinéraire avec restriction
+ return L.sort((a,b)=>(a.viol.length?1:0)-(b.viol.length?1:0));
+}
+async function getRoutes(from,to,when){
+ let warn='';
+ if(S.hereKey){try{return await fetchHere(from,to,when,1)}catch(e){if(e.none)throw e;warn=e.here||'HERE injoignable'}}
+ const [a,b]=await Promise.allSettled([fetchIgn(from,to,'fastest'),fetchIgn(from,to,'shortest')]);
+ if(a.status!=='fulfilled')throw a.reason;
+ a.value.warn=warn;const L=[a.value];
+ if(b.status==='fulfilled'&&Math.abs(b.value.apiKm-a.value.apiKm)>Math.max(0.3,a.value.apiKm*0.03)){b.value.warn=warn;L.push(b.value)}
+ return L;
+}
+function gab(r){const f=v=>String(v).replace('.',',');return r.dims?f(r.dims.h)+' m · '+f(r.dims.p)+' t':''}
+function engLine(){
+ const e=$('#sP');
+ if(R.viol&&R.viol.length){e.className='pz badz';e.textContent='Attention : '+R.viol.slice(0,2).join(' ; ')}
+ else if(R.eng==='here'){e.className='pz okz';e.textContent='Gabarit pris en compte (HERE) · '+gab(R)}
+ else{e.className='pz badz';e.textContent='Gabarit NON vérifié (itinéraire voiture)'+(R.warn?' · '+R.warn:'')}
+}
+function violAlert(){showAlert({a:'limit',ic:'!',big:'Passage à risque',sm:R.viol.slice(0,2).join(' ; ')});speak('Attention, cet itinéraire comporte une restriction : '+R.viol[0]+'. Vérifie avant de t\'engager.')}
+
+/* Péages (OpenStreetMap) : annonce à 1 000, 800 et 400 m */
+async function overpass(q,ms){const c=new AbortController(),k=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),{signal:c.signal});if(!r.ok)throw new Error('osm '+r.status);return (await r.json()).elements||[]}finally{clearTimeout(k)}}
+async function fetchTolls(r){
+ r.tolls=[];
+ try{
+  let a=90,b=180,c=-90,d=-180;for(const [x,y] of r.coords){if(y<a)a=y;if(x<b)b=x;if(y>c)c=y;if(x>d)d=x}
+  const L=await overpass(`[out:json][timeout:20];node[barrier=toll_booth](${(a-.01).toFixed(4)},${(b-.01).toFixed(4)},${(c+.01).toFixed(4)},${(d+.01).toFixed(4)});out skel qt;`);
+  const mark=[];let last=-9;r.coords.forEach((p,i)=>{if(r.cum[i]-last>=1){mark.push(p);last=r.cum[i]}});
+  const at=[];for(const n of L){const p=[n.lon,n.lat];if(!mark.some(m=>Math.abs(m[1]-p[1])<.03&&Math.abs(m[0]-p[0])<.04))continue;const q=project(p,null,r);if(q.d<.045)at.push(q.along)}
+  at.sort((x,y)=>x-y).forEach(x=>{const z=r.tolls;if(!z.length||x-z[z.length-1]>.8)z.push(x)});
+ }catch(e){r.tollErr=true}
+ return r.tolls;
+}
+function checkTolls(along){
+ const L=R.tolls||[];nav.tsaid=nav.tsaid||{};
+ for(let i=0;i<L.length;i++){
+  const m=(L[i]-along)*1000;if(m<0||m>1000)continue;
+  const th=m<=400?400:m<=800?800:1000,k=i+':'+th;if(nav.tsaid[k])return;
+  [1000,800,400].filter(x=>x>=th).forEach(x=>{nav.tsaid[i+':'+x]=1});
+  showAlert({a:'peage',ic:'€',big:'Péage dans '+(th===1000?'1 000':th)+' m',sm:'Ralentis · télépéage à 30 km/h',blink:1});
+  speak('Péage dans '+({1000:'mille',800:'huit cents',400:'quatre cents'})[th]+' mètres.');return;
+ }
+}
+
+/* Recherche : adresses et lieux IGN + noms de société (annuaire officiel des entreprises) */
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const getJ=async u=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(k)}};
+const cap1=s=>nice(String(s||'').replace(/\s+/g,' '));
+async function searchCo(text){
+ const w=text.trim().replace(/\s+/g,' ').split(' ');let name=text.trim(),city=null;
+ for(let n=Math.min(3,w.length-1);n>=1&&!city;n--){
+  const c=w.slice(-n).join(' ');if(norm(c).length<3||/^\d+$/.test(c))continue;
+  try{const j=await getJ('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(c)+'&fields=nom,code,codeDepartement,centre&boost=population&limit=1');
+   if(j[0]&&norm(j[0].nom).replace(/^st /,'saint ')===norm(c).replace(/^st /,'saint ')){city=j[0];name=w.slice(0,-n).join(' ').replace(/\s+(à|a|de|sur|,)$/i,'')}}catch(e){}
+ }
+ if(norm(name).length<2)return [];
+ const j=await getJ('https://recherche-entreprises.api.gouv.fr/search?q='+encodeURIComponent(name)+'&etat_administratif=A&per_page=8&limite_matching_etablissements=10'+(city?'&departement='+city.codeDepartement:''));
+ const out=[],seen=new Set(),key=norm(name).split(' ')[0],flat=norm(name).replace(/ /g,'');
+ for(const r of j.results||[])for(const e of [...(r.matching_etablissements||[]),...(city?[]:[r.siege||{}])]){
+  if(e.etat_administratif==='F'||!+e.latitude||!+e.longitude||seen.has(e.adresse))continue;
+  const nm=[r.nom_complet,e.nom_commercial,...(e.liste_enseignes||[])].filter(Boolean).join(' ');
+  if(!norm(nm).includes(key)&&!norm(nm).replace(/ /g,'').includes(flat))continue;
+  seen.add(e.adresse);
+  out.push({label:(e.nom_commercial||r.nom_complet)+' · '+cap1(e.libelle_commune),sub:'Société · '+cap1(e.adresse),x:+e.longitude,y:+e.latitude,city:cap1(e.libelle_commune),co:1,
+   km:city?hav(city.centre.coordinates,[+e.longitude,+e.latitude]):here?hav([here.lon,here.lat],[+e.longitude,+e.latitude]):0});
+ }
+ return out.sort((a,b)=>a.km-b.km).slice(0,5);
+}
+async function geoSearch(text,near){
+ text=text.trim();const q=near?`&lonlat=${near.lon},${near.lat}`:'';
+ const [a,b]=await Promise.allSettled([
+  getJ(`${IGN}/geocodage/completion?text=${encodeURIComponent(text)}&type=PositionOfInterest,StreetAddress&maximumResponses=6${q}`),
+  /^\d/.test(text)?Promise.resolve([]):searchCo(text)]);
+ if(a.status!=='fulfilled'&&b.status!=='fulfilled')throw a.reason;
+ const L=(a.value&&a.value.results||[]).filter(x=>x.x&&x.y).map(x=>({label:x.fulltext,x:x.x,y:x.y,city:x.city||(x.names&&x.names[0])||x.fulltext})),C=b.value||[];
+ const t0=norm(text).split(' ')[0];
+ // si aucun lieu ne porte le premier mot cherché, c'est sans doute un nom de société
+ return C.length&&!L.some(x=>norm(x.label).split(' ').includes(t0))?[...C,...L.slice(0,3)]:[...L,...C.slice(0,4)];
+}
+const sure=(text,L)=>{const t=norm(text);const h=L.filter(x=>norm(x.label).startsWith(t)||norm(x.city)===t);return L.length===1||h.length===1&&h[0]===L[0]||norm(L[0].city)===t&&!L[0].co&&L.filter(x=>!x.co&&norm(x.city).startsWith(t)).every(x=>norm(x.city)===t)};
+
+async function fetchIgn(from,to,opt){
  const u=`${IGN}/navigation/itineraire?resource=bdtopo-osrm&start=${from[0]},${from[1]}&end=${to[0]},${to[1]}&profile=car&optimization=${opt||'fastest'}&getSteps=true&geometryFormat=geojson&timeUnit=minute&distanceUnit=kilometer`;
  const r=await fetch(u); if(!r.ok)throw new Error('itinéraire '+r.status);
  const j=await r.json();
@@ -699,17 +983,19 @@ async function fetchRoute(from,to,opt){
   if(s.type==='fork'&&soft(s.mod)&&(key(s.name)&&key(s.name)===key(prev.name)||MAIN.test(s.name||'')&&MAIN.test(prev.name||'')))return false;
   return true;
  });
- return {coords,cum,apiKm,steps,man,truckMin:t,axes:routeNames(steps)};
+ return {eng:'ign',coords,cum,apiKm,steps,man,truckMin:t,axes:routeNames(steps)};
 }
 function setMission(){
- if(!R)return;const T=Math.round(R.truckMin),d=R.dest||{};
- S.mission.dep=(here&&here.label)||'Ma position';S.mission.dest=d.city||d.label||S.mission.dest;S.mission.km=String(Math.round(R.apiKm));
- S.mission.dur=String(Math.floor(T/60)).padStart(2,'0')+':'+String(T%60).padStart(2,'0');
+ if(!R)return;const T=Math.round(R.truckMin),d=R.dest||{},pl=R.planned;
+ S.mission.dep=pl?pl.dep:(here&&here.label)||'Ma position';S.mission.dest=d.city||d.label||S.mission.dest;S.mission.km=String(Math.round(R.apiKm));
+ S.mission.dur=fromMin(T);
  if(R.axes)S.mission.route=R.axes;
- S.mission.start='';S.exemple=false;save();
+ S.mission.date=pl?pl.date:'';S.mission.start=pl?pl.time:'';S.mission.peages=String((R.tolls||[]).length);
+ if(pl)S.mission.travail=pl.travail;
+ S.exemple=false;save();
 }
 async function enrichExits(r){
- const ex=r.man.filter(m=>m.type==='off ramp').slice(0,40);
+ const ex=r.man.filter(m=>m.type==='off ramp'&&!m.ref).slice(0,40);
  if(!ex.length)return;
  ex.forEach(m=>{m.p=pointAt(m.a,r).p});
  try{
@@ -726,12 +1012,11 @@ async function computeRoute(dest){
  try{
   if(!here)await locate();
   const fr=[here.lon,here.lat],to=[dest.x,dest.y];
-  const [a,b]=await Promise.allSettled([fetchRoute(fr,to,'fastest'),fetchRoute(fr,to,'shortest')]);
-  if(a.status!=='fulfilled')throw a.reason;
-  R=a.value;R.dest=dest;ALT=null;enrichExits(R);
-  if(b.status==='fulfilled'){const x=b.value;if(Math.abs(x.apiKm-R.apiKm)>Math.max(0.3,R.apiKm*0.03)){x.dest=dest;ALT=x}}
+  const G=await getRoutes(fr,to);
+  R=G[0];R.dest=dest;ALT=G[1]||null;if(ALT)ALT.dest=dest;enrichExits(R);
+  const r0=R;fetchTolls(R).then(()=>{if(R===r0&&!nav){S.mission.peages=String(R.tolls.length);save()}});
   drawRoute();overview();setMission();hudIdle();
-  speak('Itinéraire calculé vers '+(dest.city||dest.label)+' : '+Math.round(R.apiKm)+' kilomètres, environ '+dur(R.truckMin).replace(' h ',' heures ')+' de conduite.'+(ALT?' Un autre itinéraire est proposé : '+Math.round(ALT.apiKm)+' kilomètres.':''));
+  speak('Itinéraire calculé vers '+(dest.city||dest.label)+' : '+Math.round(R.apiKm)+' kilomètres, environ '+dur(R.truckMin).replace(' h ',' heures ')+' de conduite.'+(ALT?' Un autre itinéraire est proposé : '+Math.round(ALT.apiKm)+' kilomètres.':'')+(R.viol&&R.viol.length?' Attention, cet itinéraire comporte une restriction pour ton véhicule.':R.eng==='ign'?' Attention, les gabarits ne sont pas vérifiés.':''));
  }catch(e){
   st.textContent='Oups';ss.textContent='';sp.textContent=e&&e.code===1?'Autorise la position pour calculer depuis ici':'Itinéraire impossible pour l\'instant (réseau ?)';
  }
@@ -740,8 +1025,8 @@ async function computeRoute(dest){
 /* --- Géométrie --- */
 const hav=(a,b)=>{const r=x=>x*Math.PI/180;const dLa=r(b[1]-a[1]),dLo=r(b[0]-a[0]);const h=Math.sin(dLa/2)**2+Math.cos(r(a[1]))*Math.cos(r(b[1]))*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const brg=(a,b)=>{const r=x=>x*Math.PI/180;const y=Math.sin(r(b[0]-a[0]))*Math.cos(r(b[1]));const x=Math.cos(r(a[1]))*Math.sin(r(b[1]))-Math.sin(r(a[1]))*Math.cos(r(b[1]))*Math.cos(r(b[0]-a[0]));return (Math.atan2(y,x)*180/Math.PI+360)%360};
-function project(p,hint){
- const c=R.coords, k=Math.cos(p[1]*Math.PI/180);
+function project(p,hint,r){
+ r=r||R;const c=r.coords, k=Math.cos(p[1]*Math.PI/180);
  let best={d:1e9,i:0,t:0};
  const scan=(from,to)=>{for(let i=from;i<to;i++){
   const ax=(c[i][0]-p[0])*k*111.32, ay=(c[i][1]-p[1])*110.57, bx=(c[i+1][0]-p[0])*k*111.32, by=(c[i+1][1]-p[1])*110.57;
@@ -752,7 +1037,7 @@ function project(p,hint){
  if(hint!=null){scan(Math.max(0,hint-40),Math.min(c.length-1,hint+800))}
  if(best.d>0.15)scan(0,c.length-1);
  const i=best.i;
- return {d:best.d,i,along:R.cum[i]+best.t*(R.cum[i+1]-R.cum[i]),bearing:brg(c[i],c[i+1])};
+ return {d:best.d,i,along:r.cum[i]+best.t*(r.cum[i+1]-r.cum[i]),bearing:brg(c[i],c[i+1])};
 }
 function pointAt(along,r){
  r=r||R;const c=r.coords,cum=r.cum;let lo=0,hi=cum.length-1;
@@ -766,9 +1051,8 @@ function truckLeft(along){
  return left;
 }
 function arrivalAt(min){
- const P=plan();const bp=Math.max(0,P.beforePause-(nav?nav.moving:0));
- const pz=min>bp?1+Math.floor((min-bp)/270):0;
- return new Date(Date.now()+(min+45*pz)*6e4);
+ const o=nowInput();const mv=nav&&!nav.sim?nav.moving:0;
+ return sim({...o,start:new Date(),T:min,km:0,W:0,cont:o.cont+mv,day:o.day+mv,ws:o.ws+mv}).arr;
 }
 
 /* --- Affichage --- */
@@ -780,12 +1064,13 @@ function hudIdle(){
  if(nav)return;
  if(R){
   $('#sT').textContent=dur(R.truckMin);
-  $('#sS').textContent=Math.round(R.apiKm)+' km · arrivée '+hhmm(arrivalAt(R.truckMin));
-  $('#sP').textContent='Temps camion estimé'+(R.axes?' · '+R.axes:'');
+  if(R.planned){const P=plan();$('#fromT').textContent='Départ : '+R.planned.dep;$('#sS').textContent=Math.round(R.apiKm)+' km · '+P.ev[0].t.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})+' '+hhmm(P.ev[0].t)+' → '+dayName(P.arr,P.ev[0].t)+hhmm(P.arr)}
+  else{const A=arrivalAt(R.truckMin);$('#sS').textContent=Math.round(R.apiKm)+' km · arrivée '+dayName(A,new Date())+hhmm(A)}
+  engLine();
  }else{
   $('#sT').textContent='Où on va ?';
   $('#sS').textContent='Dis ou tape ta destination';
-  $('#sP').textContent='';
+  $('#sP').textContent=S.hereKey?'':'Gabarit non vérifié sans clé HERE';$('#sP').className='pz';
  }
 }
 /* ---- Signalements communautaires (module fiabilité, V1 locale) ---- */
@@ -815,10 +1100,15 @@ function repPos(){
  if(map){const c=map.getCenter();return {lon:c.lng,lat:c.lat}}
  return null;
 }
+async function shareRep(){
+ const L=liveRep();if(!L.length)return;
+ const t=S.truck,txt='Road Company V1.7 · signalements pour le service technique\nVéhicule : '+t.type+', '+t.h+' m, '+t.p+' t\n\n'+L.map(r=>'- '+RT[r.type].l+(r.val?' : '+String(r.val).replace('.',',')+' m réels':'')+' · '+new Date(r.t).toLocaleString('fr-FR')+' · https://maps.google.com/?q='+r.lat.toFixed(5)+','+r.lon.toFixed(5)).join('\n');
+ try{if(navigator.share)await navigator.share({title:'Signalements Road Company',text:txt});else{await navigator.clipboard.writeText(txt);showAlert({a:'info',ic:'OK',big:'Copié',sm:'Colle-les dans un message'})}}catch(e){}
+}
 function openRep(){
  const sh=$('#repSheet');sh.hidden=false;
  $('#repH').hidden=true;$('#repMic').hidden=false;$('#repStep').textContent='Que veux-tu signaler ?';
- $('#repGrid').innerHTML=Object.entries(RT).map(([k,t])=>`<button class="rk" data-rk="${k}" style="--c:${t.col}"><i>${esc(t.ic)}</i>${esc(t.l)}</button>`).join('');
+ $('#repGrid').innerHTML=Object.entries(RT).map(([k,t])=>`<button class="rk" data-rk="${k}" style="--c:${t.col}"><i>${esc(t.ic)}</i>${esc(t.l)}</button>`).join('')+(liveRep().length?`<button class="btn ghost" id="repShare" style="grid-column:1/-1">Envoyer mes signalements (${liveRep().length})</button>`:'');
 }
 function closeRep(){$('#repSheet').hidden=true}
 function addRep(type,val){
@@ -901,7 +1191,8 @@ function sumVis(){const el=$('.sum');if(!el)return;el.hidden=!!nav&&!(Date.now()
 function askDrive(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const answer=q=>{
-  q=(q||'').toLowerCase();showSum();
+  q=(q||'').toLowerCase();const ac=parseAct(q);if(ac){speak(ac==='day'?newDay():setAct(ac));return}
+  showSum();
   if(!R){speak('Tu roules sans destination. Choisis-en une pour que je calcule le temps restant.');return}
   const pr=project(nav.last||[here.lon,here.lat],nav.idx),tl=truckLeft(pr.along),left=Math.max(0,R.apiKm-pr.along);
   if(/pause|arrêt/.test(q)){const pz=plan().beforePause-nav.moving;speak(pz>0?'Ta pause est dans '+dur(pz).replace(' h ',' heures ')+'.':'Il faut faire ta pause maintenant.');return}
@@ -920,8 +1211,9 @@ function parseSpeed(v){if(!v)return null;v=String(v).split(';')[0].trim();const 
  return {'FR:urban':50,'FR:rural':80,'FR:motorway':130,'FR:zone30':30,'FR:walk':6}[v]||null}
 function truckCap(hw){
  const p=parseFloat(S.truck.p)||44, t=S.truck.type||'';
- if(p<=3.5||t==='Camping-car'&&p<=3.5)return 999;
+ if(p<=3.5)return 999;
  const mw=/motorway/.test(hw), tr=/trunk/.test(hw);
+ if(t==='Bus')return mw?100:tr?90:80;
  if(p>12)return mw?90:80;
  return mw?110:tr?100:80;
 }
@@ -999,7 +1291,7 @@ function guide(lon,lat,kmh,heading,acc){
    }
   }
   else nav.dm=9e9;
-  manVis();checkReps(along);sumTick();
+  manVis();checkReps(along);checkTolls(along);sumTick();
   $('#sT').textContent=dur(tl);
   $('#sS').textContent=kmTxt(left)+' · '+hhmm(arrivalAt(tl));
   if(left<0.04&&!nav.arrived){nav.arrived=1;showAlert({a:'info',ic:'OK',big:'Tu es arrivé',sm:R.dest?R.dest.label:''})}
@@ -1011,9 +1303,12 @@ function guide(lon,lat,kmh,heading,acc){
   nav.dm=9e9;manVis();
  }
  const P=plan(), pz=P.beforePause-nav.moving;
- $('#sP').textContent=pz>0?'Pause dans '+dur(pz):'Pause à faire maintenant';
+ $('#sP').className='pz';const six=P.beforeSix-nav.moving,nx=Math.min(pz,six);
+ $('#sP').textContent=nx>0?(six<pz?'Règle des 6 h dans ':'Pause dans ')+dur(nx):'Coupure à faire maintenant';
  if(!nav.sim){
   if(pz<=15&&pz>0&&!nav.w15){nav.w15=1;showAlert({a:'info',ic:'P',big:'Pause dans '+dur(pz),sm:'Repère une aire avec parking poids lourd'});speak('Pense à ta pause, il te reste environ '+Math.round(pz)+' minutes de conduite.')}
+  if(six<=15&&six>0&&six<pz&&!nav.s15){nav.s15=1;showAlert({a:'info',ic:'6h',big:'Coupure dans '+dur(six),sm:'30 min minimum avant 6 h de travail cumulé'});speak('Bientôt six heures de travail cumulé. Prévois une coupure de trente minutes minimum.')}
+  if(six<=0&&pz>0&&!nav.s0){nav.s0=1;showAlert({a:'limit',ic:'30',big:'Coupure de 30 min',sm:'6 h de conduite et de travail cumulées'});speak('Tu as six heures de travail cumulé. Il faut faire une coupure de trente minutes minimum.')}
   if(pz<=0&&!nav.w0){nav.w0=1;showAlert({a:'limit',ic:'45',big:'Pause de 45 min',sm:'Tu arrives à 4 h 30 de conduite'});speak('Tu arrives à quatre heures trente de conduite. Il faut faire ta pause de quarante-cinq minutes.')}
  }
  $('#spdV').textContent=Math.round(kmh);
@@ -1032,15 +1327,18 @@ function guide(lon,lat,kmh,heading,acc){
 async function reroute(p){
  if(!R||!R.dest)return;
  speak('Je recalcule l\'itinéraire.');
- try{const d=R.dest;R=await fetchRoute(p,[d.x,d.y]);R.dest=d;ALT=null;enrichExits(R);said.clear();if(nav)nav.idx=null;drawRoute()}catch(e){}
+ try{const d=R.dest,was=R.eng;const N=(await getRoutes(p,[d.x,d.y]))[0];if(!nav)return;R=N;R.dest=d;ALT=null;enrichExits(R);fetchTolls(R);said.clear();nav.idx=null;nav.tsaid={};drawRoute();if(R.viol&&R.viol.length)violAlert();else if(was==='here'&&R.eng!=='here'){showAlert({a:'limit',ic:'!',big:'Gabarit non vérifié',sm:'HERE ne répond pas : itinéraire voiture'});speak('Attention, nouvel itinéraire sans vérification du gabarit.')}}catch(e){}
 }
 
 /* --- Rouler (GPS) et démo --- */
 function startGps(){
+ if(R&&R.planned){R.planned=null;S.mission.date='';S.mission.start='';save()}
+ if(S.act&&S.act.k!=='cond')setAct('cond',true);
  if(!('geolocation' in navigator)){showAlert({a:'limit',ic:'!',big:'GPS indisponible',sm:'Ce navigateur ne donne pas la position'});return}
  nav={sim:false,v:0,moving:0,fix:false,idx:null,dist:0,last:null,t0:Date.now()};said.clear();
  hudIdle();drawRoute();keepAwake(true);flashMan();showSum();
  speak(R?'C\'est parti vers '+(R.dest?(R.dest.city||R.dest.label):'ta destination')+'.':'C\'est parti. Je suis ta vitesse et tes temps de conduite.');
+ if(R)setTimeout(()=>{if(!nav)return;if(R.viol&&R.viol.length)violAlert();else if(R.eng!=='here'){showAlert({a:'limit',ic:'!',big:'Gabarit non vérifié',sm:'Itinéraire voiture : surveille les panneaux de hauteur et de tonnage'});speak('Attention : cet itinéraire ne vérifie ni les hauteurs de pont, ni les tonnages. Fie-toi aux panneaux.')}},3500);
  nav.id=navigator.geolocation.watchPosition(pos=>{
   if(!nav||nav.sim)return;
   const c=pos.coords,now=pos.timestamp||Date.now();nav.fix=true;
@@ -1060,7 +1358,6 @@ function startGps(){
  nav.iv=setInterval(()=>{if(!nav)return;if(nav.lastT&&Date.now()-nav.lastT>6000)nav.v=0;if(nav.v>5)nav.moving+=1/60},1000);
 }
 const DEMO_AL=[
- {a:'peage',ic:'€',big:'Péage à 1 000 m',sm:'Exemple d\'alerte · télépéage à 30 km/h',say:'Exemple : péage dans mille mètres.',blink:1},
  {a:'radar',ic:'ZC',big:'Zone de contrôle',sm:'Exemple d\'alerte communauté',say:'Exemple : zone de contrôle signalée.'},
  {a:'fog',ic:'≋',big:'Brouillard dans 2 km',sm:'Exemple d\'alerte · visibilité 150 m',say:'Exemple : brouillard dans deux kilomètres.'}
 ];
@@ -1134,8 +1431,10 @@ function localAnswer(q){
  const P=plan(), m=S.mission, t=S.truck, x=q.toLowerCase();
  const night=P.ev.find(e=>e.k==='nuit'), pause=P.ev.find(e=>e.k==='pause');
  const has=(...w)=>w.some(k=>x.includes(k));
+ const ac=parseAct(x);if(ac)return ac==='day'?newDay():setAct(ac);
+ if(has('6 h','six heures'))return `Il te reste ${dur(P.beforeSix)} de travail, conduite comprise, avant la coupure de 30 minutes de la règle des 6 h.`;
  if(has('dormir','nuit','soir','coucher','étape')){
-  if(night)return `Ton étape du soir tombe vers ${clk(night.t)}, autour du km ${night.km}${m.route?' sur l\'axe '+m.route:''}. Vise une aire avec parking poids lourd sécurisé, douche et resto. Tu repars après 11 h de repos, vers ${clk(new Date(night.t.getTime()+660*6e4))}.`;
+  if(night)return `Ton étape du soir tombe vers ${clk(night.t)}, autour du km ${night.km}${m.route?' sur l\'axe '+m.route:''}. Vise une aire avec parking poids lourd sécurisé, douche et resto. Tu repars après ${night.rest/60} h de repos, vers ${clk(new Date(night.t.getTime()+night.rest*6e4))}.`;
   return `Pas besoin de dormir en route : tu arrives à ${clk(P.arr)}${m.dest?' à '+m.dest:''}. Si tu dors sur place, cherche un parking PL près du client pour être prêt à l'ouverture.`;
  }
  if(has('douche','repas','manger','resto','chaud')){
@@ -1152,7 +1451,7 @@ function localAnswer(q){
  }
  if(has('péage','peage','télépéage')){
   const n=parseInt(m.peages)||0;
-  return n?`Tu as ${n} péage${n>1?'s':''} sur le trajet${m.route?' ('+m.route+')':''}. Je t'annoncerai chaque péage à 1 000, 800 et 400 m dès que le guidage sera branché. Télépéage à 30 km/h.`:'Aucun péage renseigné pour ce trajet.';
+  return n?`Tu as ${n} péage${n>1?'s':''} sur le trajet${m.route?' ('+m.route+')':''}. Je te les annonce à 1 000, 800 et 400 m. Télépéage à 30 km/h.`:'Aucun péage renseigné pour ce trajet.';
  }
  if(has('amplitude','service','15')){
   return `Temps de service prévu : ${dur(P.amp1)} sur 15 h maximum. Fin de service au plus tard à ${clk(P.maxEnd)}.${P.amp1>900?' Attention, tu dépasses : décale le travail chez le client.':''}`;
@@ -1167,7 +1466,7 @@ function localAnswer(q){
  return 'Pour l\'instant je réponds sur ta journée : arrivée, pauses, étape du soir, péages, temps de service, semaine et gabarit du camion. Les recherches de vrais lieux (parkings, restos) viendront avec la version connectée.';
 }
 function vCopilote(){
- const Q=[['Où dormir ce soir ?','#9DB4FF'],['Est-ce que je suis à l\'heure ?','#7CC8F2'],['Douche et repas chaud à mon étape','#F2A65A'],['Combien de péages et lesquels ?','#F5D547'],['Quelle amplitude il me reste ?','#C59BFF'],['Vérifie-moi la hauteur','#5FD08A']];
+ const Q=[['Où dormir ce soir ?','#9DB4FF'],['Est-ce que je suis à l\'heure ?','#7CC8F2'],['Douche et repas chaud à mon étape','#F2A65A'],['Combien de péages et lesquels ?','#F5D547'],['Quelle amplitude il me reste ?','#C59BFF'],['Vérifie-moi la hauteur','#5FD08A'],['Je commence le déchargement','#C59BFF'],['Je suis en coupure','#F2A65A']];
  return `<div class="view">
  <section class="cop-hero"><div class="mic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F6B3A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
   <div><h2>Ton copilote</h2><p>Il connaît ta mission, ton camion et tes heures. Sur iPhone, appuie sur le micro du clavier pour dicter.</p></div></section>
@@ -1179,7 +1478,7 @@ function vCopilote(){
 }
 async function ask(q){
  if(busy||!q.trim())return;
- if(!sampleFn){
+ if(!sampleFn||parseAct(q.toLowerCase())){
   chat.push({r:'user',c:q});const r=localAnswer(q);chat.push({r:'assistant',c:r});render();speak(r);return;
  }
  busy=true;chat.push({r:'user',c:q});const a={r:'assistant',c:'…'};chat.push(a);render();
@@ -1192,14 +1491,196 @@ async function ask(q){
  busy=false;render();
 }
 
+/* ---- Trajets préparés à l'avance ---- */
+const nextDay=()=>{const d=new Date();d.setDate(d.getDate()+1);return isoDay(d)};
+let tp={dep:null,dest:null,depT:'',destT:'',date:nextDay(),mode:'dep',time:'05:00',travail:'01:00',say:''};
+let TR=null,tpBusy='',tpErr='',tpSug={dep:[],dest:[]},tpT={},tpN={dep:0,dest:0};
+const at=(date,time)=>new Date(date+'T'+(time||'00:00'));
+function tpPlan(r){
+ const W=toMin(tp.travail),mk=s=>sim({...inputFor(s),start:s,T:Math.round(r.truckMin),km:r.apiKm,W});
+ if(tp.mode==='dep')return mk(at(tp.date,tp.time));
+ // calcul à l'envers : on recule l'heure de départ jusqu'à arriver 15 min avant le rendez-vous
+ const goal=at(tp.date,tp.time).getTime()-15*6e4;let s=new Date(goal-r.truckMin*6e4),P=mk(s);
+ for(let i=0;i<8&&Math.abs(P.arr-goal)>6e4;i++){s=new Date(s.getTime()-(P.arr-goal));P=mk(s)}
+ return P;
+}
+async function tpCalc(){
+ tpErr='';TR=null;
+ if(!tp.dep||!tp.dest){tpErr='Choisis le départ et la destination dans les listes proposées.';render();return}
+ if(!tp.date||!tp.time){tpErr='Indique le jour et l\'heure.';render();return}
+ tpBusy='Calcul de l\'itinéraire…';render();
+ try{
+  const fr=[tp.dep.x,tp.dep.y],to=[tp.dest.x,tp.dest.y];let w=at(tp.date,tp.time);if(w<new Date())w=null;
+  let L=await getRoutes(fr,to,tp.mode==='dep'?w:null);
+  let P=tpPlan(L[0]);
+  L.forEach(r=>{r.dest=tp.dest});
+  TR={r:L[0],alt:L[1]||null,P,stops:null};
+  tpBusy='';render();
+  const my=TR;await fetchTolls(my.r);
+  my.stops=await stopInfo(my.r,P);
+  if(TR===my&&view==='trajets')render();
+ }catch(e){tpBusy='';tpErr=e&&e.here&&e.none?e.here+'. Vérifie les dimensions du camion.':'Itinéraire impossible pour l\'instant (réseau ?).';render()}
+}
+/* Où tombent les coupures : aires, parkings PL et repas autour du point */
+async function stopInfo(r,P){
+ const out=[];
+ for(const e of P.ev.filter(e=>(e.k==='pause'||e.k==='nuit')&&e.km!=null).slice(0,4)){
+  const p=pointAt(Math.min(r.apiKm,e.km),r).p,s={e,p,err:false,rest:[],park:[],eat:[]};out.push(s);
+  try{
+   const A=(n)=>`(around:${n},${p[1].toFixed(5)},${p[0].toFixed(5)})`;
+   const L=await overpass(`[out:json][timeout:15];(nwr${A(8000)}[highway~"^(services|rest_area)$"];nwr${A(8000)}[amenity=parking][hgv~"^(yes|designated)$"];);out center tags 40;nwr${A(4000)}[amenity~"^(restaurant|fast_food)$"][name];out center tags 40;`,16000);
+   for(const n of L){const q=[n.lon??n.center?.lon,n.lat??n.center?.lat];if(q[0]==null)continue;const t=n.tags||{},o={n:t.name||(t.amenity==='parking'?'Parking PL':'Aire sans nom'),km:hav(p,q)};
+    (t.highway?s.rest:t.amenity==='parking'?s.park:s.eat).push(o)}
+   for(const k of ['rest','park','eat']){const seen=new Set();s[k]=s[k].sort((a,b)=>a.km-b.km).filter(o=>!seen.has(o.n)&&seen.add(o.n)).slice(0,3)}
+  }catch(x){s.err=true}
+ }
+ return out;
+}
+const lst=L=>L.map(o=>esc(o.n)+' ('+kmTxt(o.km)+')').join(', ');
+function stopCard(s){
+ const e=s.e,eat=s.eat.length||s.rest.length;
+ return `<div class="stopc"><b>${dayFr(e.t)} · ${clk(e.t)} · ${e.k==='nuit'?'étape du soir':'coupure '+e.m+' min'} · km ${e.km}</b>
+ ${s.err?'<span>Recherche des lieux impossible pour l\'instant.</span>':`${s.rest.length?'<span>Aires : '+lst(s.rest)+'</span>':''}${s.park.length?'<span>Parkings PL : '+lst(s.park)+'</span>':''}${s.eat.length?'<span>Pour manger : '+lst(s.eat)+'</span>':''}
+ ${eat?'':'<span class="warn">Rien trouvé pour manger dans le coin : prévois casse-croûte et boisson la veille.</span>'}${s.rest.length||s.park.length?'':'<small>Aucun parking PL trouvé à moins de 8 km : anticipe ton arrêt un peu avant.</small>'}`}</div>`;
+}
+function resCard(){
+ if(tpBusy)return `<div class="card" role="status">${tpBusy}</div>`;
+ if(tpErr)return `<div class="bad2" role="alert">${esc(tpErr)}</div>`;
+ if(!TR)return '';
+ const {r,P}=TR,dep=P.ev[0].t,n=P.ev.filter(e=>e.k==='nuit').length,late=dep<new Date();
+ return `<section class="card" aria-label="Résultat">
+ <span class="lbl">${tp.mode==='rdv'?'Pour ton rendez-vous, pars':'Départ'} ${dayFr(dep)} à</span><span class="big">${clk(dep)}</span>
+ <span>Arrivée ${isoDay(P.arr)===isoDay(dep)?'':dayFr(P.arr)+' '}à <b>${clk(P.arr)}</b>${tp.mode==='rdv'?' (15 min d\'avance)':''} · ${Math.round(r.apiKm)} km · ${dur(r.truckMin)} de conduite${r.axes?' · '+esc(r.axes):''}${r.tolls&&r.tolls.length?' · '+r.tolls.length+' péage'+(r.tolls.length>1?'s':''):''}</span>
+ ${r.viol&&r.viol.length?`<div class="bad2">Restriction sur cet itinéraire : ${esc(r.viol.join(' ; '))}.</div>`:r.eng==='here'?`<div class="ok2">Gabarit pris en compte par HERE : ${esc(gab(r))}. Les panneaux restent la référence.</div>`:`<div class="bad2">Gabarit NON vérifié : itinéraire voiture.${r.warn?' '+esc(r.warn)+'.':' Ajoute ta clé HERE dans l\'écran Camion.'}</div>`}
+ ${late?'<div class="bad2">L\'heure de départ est déjà passée.</div>':''}
+ ${n?`<div class="warn">Ce trajet ne tient pas dans une journée : ${n} étape${n>1?'s':''} de nuit. Pense aux courses pour le frigo ou la glacière.</div>`:P.used10?'<div class="warn">Plus de 9 h de conduite : ce trajet utilise une de tes deux journées à 10 h de la semaine.</div>':''}
+ ${P.warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
+ <ol class="tl">${P.ev.map(e=>{const [a,b]=e.k==='dep'?['Départ',esc(tp.dep.label)]:e.k==='arr'?['Arrivée',esc(tp.dest.label)]:EVTXT[e.k](e);return `<li><span class="t">${clk(e.t)}</span><span class="dot" style="--c:${EVCOL[e.k]}"></span><span class="d"><b>${a}</b><small>${b}</small></span></li>`}).join('')}</ol>
+ ${TR.stops?TR.stops.map(stopCard).join('')+(TR.stops.length?'<p class="note" style="margin:0">Lieux OpenStreetMap, distance à vol d\'oiseau. Vérifie le sens de circulation, l\'accès poids lourd et les horaires.</p>':''):'<p class="note">Recherche des aires et des repas…</p>'}
+ <div class="btns"><button class="btn" id="tpMap">Voir le tracé</button><button class="btn green" id="tpSave">Enregistrer</button></div>
+ </section>`;
+}
+function vTrajets(){
+ const fld=(k,l,t,c)=>`<label class="f c full" style="--t:${t};--k:${c}">${l}<input id="tp-${k}" value="${esc(tp[k+'T'])}" placeholder="Ville, adresse ou société" autocomplete="off"></label><ul class="sugg full" id="tps-${k}" ${tpSug[k].length&&!tp[k]?'':'hidden'}>${tpSug[k].length?sugHtml(tpSug[k],'tps'+k):''}</ul>`;
+ const T=[...S.trips].sort((a,b)=>a.start-b.start);
+ return `<div class="view">
+ <section class="card light veh tp"><h2 class="veh-h">Préparer un trajet</h2><div class="fields">
+  <div class="say"><textarea id="tp-say" placeholder="Dicte ou tape : lundi je pars de Saint-Médard-d'Eyrans à 5 h, je vais à Lyon" aria-label="Trajet en une phrase">${esc(tp.say)}</textarea><button type="button" class="mic2" id="tpMic" aria-label="Dicter le trajet"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  <button class="btn ghost sm full" id="tpFill">Remplir avec cette phrase</button>
+  ${fld('dep','Départ','#D3F2DE','#1F6B3A')}
+  <button class="btn ghost sm full" id="tpHere">Partir de ma position</button>
+  ${fld('dest','Destination','#FBE3C7','#C2701D')}
+  <label class="f c full" style="--t:#DCE6F7;--k:#1D5FA8">Je connais<select id="tp-mode"><option value="dep" ${tp.mode==='dep'?'selected':''}>mon heure de départ</option><option value="rdv" ${tp.mode==='rdv'?'selected':''}>mon heure de rendez-vous</option></select></label>
+  <label class="f c full" style="--t:#D6EEFB;--k:#1D7FB8">Jour<input id="tp-date" type="date" value="${esc(tp.date)}"></label>
+  <label class="f c full" style="--t:#D6EEFB;--k:#1D7FB8">${tp.mode==='dep'?'Départ à':'Rendez-vous à'}<input id="tp-time" type="time" value="${esc(tp.time)}"></label>
+  <label class="f c full" style="--t:#EAE3FA;--k:#5B3FA8">Travail chez le client<input id="tp-travail" type="time" value="${esc(tp.travail)}"></label>
+  <button class="btn green full" id="tpGo">Calculer le trajet</button>
+ </div></section>
+ ${resCard()}
+ <section class="card"><h2 style="margin:0;font-size:19px">Mes trajets enregistrés</h2>
+ ${T.length?T.map(x=>`<div class="saved"><span><b>${esc(x.dep.city||x.dep.label)} → ${esc(x.dest.city||x.dest.label)}</b><small>${dayFr(new Date(x.start))} à ${clk(new Date(x.start))} · ${x.km} km · arrivée ${clk(new Date(x.arr))}</small></span><button class="btn sm" data-topen="${x.id}">Ouvrir</button><button class="btn ghost sm" data-tdel="${x.id}">Supprimer</button></div>`).join(''):'<p class="note" style="margin:0">Aucun pour l\'instant. Prépare le samedi ton trajet du lundi : il restera ici.</p>'}
+ </section></div>`;
+}
+/* Comprendre une phrase */
+function parseTrip(txt){
+ let s=' '+txt.replace(/[’]/g,"'").replace(/\s+/g,' ').trim()+' ';const o={};
+ const J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+ const d=new Date();d.setHours(0,0,0,0);let m;
+ if(m=new RegExp('(?:le )?(?:(?:'+J.join('|')+') )?(\\d{1,2})(?:er)? ('+M.join('|')+')','i').exec(s)){d.setMonth(M.indexOf(m[2].toLowerCase()),+m[1]);if(d<new Date(new Date().setHours(0,0,0,0)))d.setFullYear(d.getFullYear()+1);o.date=isoDay(d);s=s.replace(m[0],' ')}
+ else if(m=/après[- ]demain/i.exec(s)){d.setDate(d.getDate()+2);o.date=isoDay(d);s=s.replace(m[0],' ')}
+ else if(m=/\bdemain\b/i.exec(s)){d.setDate(d.getDate()+1);o.date=isoDay(d);s=s.replace(m[0],' ')}
+ else if(m=/aujourd'hui/i.exec(s)){o.date=isoDay(d);s=s.replace(m[0],' ')}
+ else if(m=new RegExp('(?:le |ce )?\\b('+J.join('|')+')\\b(?: prochain)?','i').exec(s)){let k=(J.indexOf(m[1].toLowerCase())-d.getDay()+7)%7||7;d.setDate(d.getDate()+k);o.date=isoDay(d);s=s.replace(m[0],' ')}
+ s=s.replace(/\b(?:(?:du|le|au) )?(?:matin|soir|après-midi)\b|\bprochaine?\b/gi,' ');
+ const tm=/(?:(?:à|a|pour|vers|avant|dès) )?(?:(\d{1,2}) ?(?:heures?|h|:) ?(\d{2})?|(midi)(?: (\d{2}))?)(?= |,|\.)/i;
+ const rdv=/rendez[- ]vous|\brdv\b|\bavant \d|\barriver (?:à|chez|au) |(?:^| )être (?:à|chez|au) |\bsois\b/i.test(s);
+ if(m=tm.exec(s)){o.time=String(m[3]?12:Math.min(23,+m[1])).padStart(2,'0')+':'+(m[2]||m[4]||'00');s=s.replace(m[0],' ')}
+ if(rdv)o.mode='rdv';else if(o.time)o.mode='dep';
+ s=s.replace(/(?:j'ai |avec )?(?:un )?(?:rendez[- ]vous|rdv)/gi,' vers ').replace(/\s+/g,' ');
+ const stop="(?= (?:et |puis |pour |je |j'|jusqu|direction |vers |chez |avec |destination )|,|\\.|;| $)";
+ if(m=new RegExp("(?:pars|partir|départ|depuis|partant)(?: de| d'| du| depuis)? (?:de |du |d')?(.+?)"+stop,'i').exec(s)){o.dep=m[1].trim();s=s.replace(m[0],' ')}
+ if(m=new RegExp("(?:je (?:vais|dois aller|dois être|livre|descends|monte)|pour aller|jusqu'|jusque|direction|destination|vers|livrer|livraison|arriver|être|chez)(?: (?:à|a|au|aux|en|chez|vers|sur))*(?:\\s|')+(?:à |chez |au |aux )?(.+?)"+stop,'i').exec(s))o.dest=m[1].trim();
+ for(const k of ['dep','dest'])if(o[k])o[k]=o[k].replace(/^(à|a|chez|au|aux) /i,'').replace(/ (à|a|de|pour|vers)$/i,'').trim();
+ return o;
+}
+async function tpFill(){
+ const o=parseTrip(tp.say);if(o.date)tp.date=o.date;if(o.time)tp.time=o.time;if(o.mode)tp.mode=o.mode;TR=null;
+ tpErr=o.dep||o.dest||o.time?'':'Je n\'ai pas compris la phrase. Remplis les champs ci-dessous.';
+ const miss=[];
+ for(const k of ['dep','dest'])if(o[k]){tp[k+'T']=o[k];tp[k]=null;tpSug[k]=[]}else if(!tp[k])miss.push(k);
+ render();
+ await Promise.all(['dep','dest'].filter(k=>o[k]).map(k=>tpSearch(k,o[k],true)));
+ render();
+ const ask=['dep','dest'].filter(k=>o[k]&&!tp[k]);
+ speak(ask.length?'Choisis le bon lieu pour '+ask.map(k=>k==='dep'?'le départ':'la destination').join(' et ')+'.':miss.length?'Il manque '+miss.map(k=>k==='dep'?'le départ':'la destination').join(' et ')+'.':'C\'est rempli. Vérifie puis touche Calculer.');
+}
+async function tpSearch(k,text,auto){
+ const n=++tpN[k];
+ try{const L=await geoSearch(text,here);if(n!==tpN[k])return;tpSug[k]=L;if(auto&&L.length&&sure(text,L)){tp[k]=L[0];tp[k+'T']=L[0].label}}
+ catch(e){if(n===tpN[k])tpSug[k]=[]}
+ if(!auto){const ul=$('#tps-'+k);if(ul){ul.innerHTML=sugHtml(tpSug[k],'tps'+k);ul.hidden=false}}
+}
+function tpInput(e){
+ const id=e.target.id||'';if(id==='tp-say'){tp.say=e.target.value;return}
+ const m=/^tp-(dep|dest)$/.exec(id);if(!m)return;const k=m[1],v=e.target.value;
+ tp[k]=null;tp[k+'T']=v;clearTimeout(tpT[k]);
+ if(v.trim().length<3){tpN[k]++;tpSug[k]=[];$('#tps-'+k).hidden=true;return}
+ tpT[k]=setTimeout(()=>tpSearch(k,v),400);
+}
+function tpChange(e){
+ const id=e.target.id||'';if(!id.startsWith('tp-'))return false;
+ const k=id.slice(3);if(['mode','date','time','travail'].includes(k)){tp[k]=e.target.value;TR=null;setTimeout(()=>{const y=$('#main').scrollTop;render();$('#main').scrollTop=y},0)}
+ return true;
+}
+function tpShow(){
+ const P=TR.P;stopAll();R=TR.r;ALT=TR.alt;R.dest=tp.dest;
+ const d=P.ev[0].t;R.planned={dep:tp.dep.city||tp.dep.label,date:isoDay(d),time:fromMin(d.getHours()*60+d.getMinutes()),travail:tp.travail};
+ enrichExits(R);setMission();$('#destI').value=tp.dest.label;located=true;
+ go('conduite');locate().catch(()=>{}).then(()=>hudIdle());drawRoute();setTimeout(overview,300);
+}
+function tomorrow(){
+ const lim=new Date();lim.setDate(lim.getDate()+1);
+ const x=S.trips.filter(t=>t.start>Date.now()&&isoDay(new Date(t.start))<=isoDay(lim)).sort((a,b)=>a.start-b.start)[0];
+ if(!x)return '';const d=new Date(x.start),td=isoDay(d)===isoDay(new Date());
+ return `<div class="install" role="note"><span><b>${td?'Aujourd\'hui':'Demain'} ${clk(d)} :</b> ${esc(x.dep.city||x.dep.label)} → ${esc(x.dest.city||x.dest.label)}, ${x.km} km.${x.food?' Prévois casse-croûte et boisson.':''}${x.nights?' Découche : pense aux courses.':''}</span><button data-topen="${x.id}" style="font-size:15px;font-weight:700">Ouvrir</button></div>`;
+}
+function v17Click(bt,bid){
+ const d=bt.dataset;
+ if(d.act){speak(setAct(d.act));return true}
+ if(bid==='newDay'){speak(newDay());return true}
+ for(const k of ['dep','dest'])if(d['tps'+k]!=null){const s=tpSug[k][+d['tps'+k]];if(s){tp[k]=s;tp[k+'T']=s.label;tpSug[k]=[];tpN[k]++;TR=null;const y=$('#main').scrollTop;render();$('#main').scrollTop=y}return true}
+ if(bid==='tpFill'){tpFill();return true}
+ if(bid==='tpGo'){tpCalc();return true}
+ if(bid==='tpHere'){bt.textContent='Recherche…';locate().then(()=>{tp.dep={x:here.lon,y:here.lat,label:here.label||'Ma position',city:here.label||'Ma position'};tp.depT=tp.dep.label;tpSug.dep=[];render()}).catch(()=>{tpErr='Position introuvable. Autorise-la dans Réglages, ou tape l\'adresse.';render()});return true}
+ if(bid==='tpMic'){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ta=$('#tp-say');if(!SR){ta.focus();return true}
+  try{const r=new SR();r.lang='fr-FR';bt.classList.add('on');r.onresult=e=>{tp.say=e.results[0][0].transcript;tpFill()};r.onend=()=>{const b=$('#tpMic');if(b)b.classList.remove('on')};r.onerror=()=>{const a=$('#tp-say');if(a)a.focus()};r.start()}catch(e){ta.focus()}
+  return true}
+ if(bid==='tpMap'){tpShow();return true}
+ if(bid==='tpSave'){
+  const P=TR.P,x={id:Date.now().toString(36),dep:tp.dep,dest:tp.dest,start:+P.ev[0].t,arr:+P.arr,km:Math.round(TR.r.apiKm),travail:tp.travail,mode:tp.mode,date:tp.date,time:tp.time,nights:P.ev.filter(e=>e.k==='nuit').length,food:!!(TR.stops||[]).some(s=>!s.err&&!s.eat.length&&!s.rest.length)};
+  S.trips=S.trips.filter(t=>!(t.start===x.start&&t.dest.label===x.dest.label));S.trips.push(x);save();render();bt=$('#tpSave');if(bt)bt.textContent='Enregistré ✓';return true}
+ if(d.topen){const x=S.trips.find(t=>t.id===d.topen);if(x){tp={...tp,dep:x.dep,dest:x.dest,depT:x.dep.label,destT:x.dest.label,date:x.date,mode:x.mode,time:x.time,travail:x.travail,say:''};tpSug={dep:[],dest:[]};go('trajets');tpCalc()}return true}
+ if(d.tdel){S.trips=S.trips.filter(t=>t.id!==d.tdel);save();render();return true}
+ if(bid==='repShare'){shareRep();return true}
+ if(bid==='hereSave'||bid==='hereTest'){
+  S.hereKey=$('#hereK').value.trim();save();const st=$('#hereSt'),say=(c,t)=>{const e=$('#hereSt');if(e){e.className=c;e.textContent=t}};
+  if(!S.hereKey){say('warn','Aucune clé : itinéraires voiture, gabarit NON vérifié.');return true}
+  if(bid==='hereSave'){say('ok2','Clé enregistrée sur ce téléphone. Touche « Tester ».');return true}
+  say('ok2','Test en cours…');
+  fetchHere([-0.5253,44.7187],[-0.5792,44.8378],null,0).then(L=>say('ok2','Clé valide. HERE répond : trajet test de '+Math.round(L[0].apiKm)+' km calculé pour ton véhicule.')).catch(e=>say('bad2',(e.here||'HERE injoignable : vérifie ta connexion')+'.'));
+  return true}
+ return false;
+}
+
 /* ---- Rendu ---- */
 let view='journee';
-try{const h=location.hash.slice(1);if(['journee','conduite','copilote','camion'].includes(h))view=h}catch(e){}
+try{const h=location.hash.slice(1);if(['journee','trajets','conduite','copilote','camion'].includes(h))view=h}catch(e){}
 let located=false;
 function render(){
  const m=$('#main'), vc=$('#viewC'), dr=$('#drive');
  const drive=view==='conduite';
- if(!drive)vc.innerHTML=view==='journee'?vJournee():view==='camion'?vCamion():vCopilote();
+ if(!drive)vc.innerHTML=view==='journee'?vJournee():view==='trajets'?vTrajets():view==='camion'?vCamion():vCopilote();
  vc.hidden=drive;dr.hidden=!drive;
  m.style.overflowY=drive?'hidden':'auto';
  document.body.classList.toggle('driving',drive);
@@ -1216,23 +1697,26 @@ function go(v){view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render()
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 
 const MAP={'m-dep':['mission','dep'],'m-dest':['mission','dest'],'m-client':['mission','client'],'m-route':['mission','route'],'m-km':['mission','km'],'m-dur':['mission','dur'],'m-start':['mission','start'],'m-peages':['mission','peages'],
-'h-prise':['hours','prise'],'m-trav':['mission','travail'],'h-cont':['hours','cont'],'h-day':['hours','day'],'h-ext':['hours','ext'],
+'h-prise':['hours','prise'],'h-work':['hours','work'],'h-owork':['hours','owork'],'h-brk':['hours','brk'],'m-trav':['mission','travail'],'h-cont':['hours','cont'],'h-day':['hours','day'],'h-ext':['hours','ext'],
 't-immat':['truck','immat'],'t-immatR':['truck','immatR'],'t-type':['truck','type'],'t-h':['truck','h'],'t-l':['truck','l'],'t-L':['truck','L'],'t-p':['truck','p'],'t-energie':['truck','energie']};
 document.addEventListener('change',e=>{
+ if(tpChange(e))return;
  const id=e.target.id;
  if(id==='h-week'){const h=parseFloat(e.target.value)||0;S.hours.week=String(Math.floor(h)).padStart(2,'0')+':00'}
  else if(MAP[id]){const [g,k]=MAP[id];const isP=k==='immat'||k==='immatR';S[g][k]=isP?e.target.value.trim().toUpperCase():e.target.value.trim().replace(',', g==='truck'&&k!=='type'&&k!=='energie'?'.':',')}
  else return;
+ if(id==='m-start')S.mission.date='';
  if(id.startsWith('m-')||id.startsWith('h-'))S.exemple=false;
  save();
  clearTimeout(window.__rr);window.__rr=setTimeout(()=>{
  const y=$('#main').scrollTop, open=[...document.querySelectorAll('details')].map(d=>d.open);
  render(); document.querySelectorAll('details').forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]}); $('#main').scrollTop=y;},0);
 });
-document.addEventListener('input',e=>{if(e.target.id==='destI')suggest(e.target.value,false)});
+document.addEventListener('input',e=>{tpInput(e);if(e.target.id==='destI')suggest(e.target.value,false)});
 document.addEventListener('click',e=>{
  const t=e.target;
  const bt=t.closest&&t.closest('button');const bid=bt&&bt.id;
+ if(bt&&v17Click(bt,bid))return;
  if(bid==='gpsBtn'){nav?stopAll():startGps()}
  else if(bid==='simBtn'){startSim()}
  else if(bid==='micB'){listen()}
@@ -1261,7 +1745,7 @@ document.addEventListener('submit',e=>{
 
 const tick=()=>{const d=new Date();$('#clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 tick();setInterval(tick,15000);
-setInterval(()=>{if(view==='journee'&&!S.mission.start&&!document.activeElement?.closest('input,select'))render();if(view==='conduite'&&!nav)hudIdle()},60000);
+setInterval(()=>{actTick();if(view==='journee'&&!S.mission.start&&!document.activeElement?.closest('input,select'))render();if(view==='conduite'&&!nav)hudIdle()},60000);
 render();
 
 /* Copilote Claude quand l'appli est ouverte dans Claude */
